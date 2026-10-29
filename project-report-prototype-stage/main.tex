@@ -1,0 +1,310 @@
+\documentclass[openany]{tietreport}
+
+% Import required packages
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc, shadows.blur}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{placeins}
+\titlespacing*{\section}{0pt}{1.0ex plus 0.2ex minus 0.1ex}{0.35ex}
+\titlespacing*{\subsection}{0pt}{0.8ex plus 0.2ex minus 0.1ex}{0.3ex}
+
+% Global compact list formatting for professional spacing
+\setlist{leftmargin=*, topsep=2pt, partopsep=0pt, parsep=0pt, itemsep=1pt}
+
+% Prevent orphan and widow lines across page breaks
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{2em}
+
+% Ensure chapters open on the next immediate page without blank spacer pages
+\renewcommand{\cleardoublepage}{\clearpage}
+
+% Bibliography configuration
+\usepackage[
+  date=year,
+  style=alphabetic,
+  backend=biber,
+  sorting=nty,
+  maxnames=5,
+  minnames=3,
+  maxalphanames=4,
+  minalphanames=3,
+  backref=true,
+  doi=false,
+  isbn=false,
+  url=false,
+  eprint=false
+]{biblatex}
+\addbibresource{references.bib}
+
+%% ==================================================
+%% CUSTOMIZE THESE FIELDS FOR YOUR PROJECT
+%% ==================================================
+
+\TitlePageHeader{%
+  UCS 503 Software Engineering Project Report%
+}
+
+\ProjectTitle{%
+  Nexora: Campus Opportunity Radar%
+}
+
+\ProjectSubTitle{%
+  Mid-Semester Evaluation Report%
+}
+
+\author{%
+  \texttt{1024030256} {Biswajit Mandal} \\
+  \texttt{1024030756} {Hardik Satija}%
+}
+
+\TitlePageSubText{%
+  Group: \texttt{3C53} BE Third Year, CSE%
+}
+
+\AdvisorName{%
+  Dr. Paramveer Sidhu%
+}
+
+\TitlePageFooterText{{%
+    \large Mid-Semester Evaluation \\[0.2cm]
+    \bfseries Computer Science and Engineering Department%
+  } \\[0.15cm]
+  Thapar Institute of Engineering and Technology, Patiala%
+}
+
+%% ==================================================
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+% ===== CHAPTER 1: INTRODUCTION =====
+
+\chapter{Introduction}
+
+\section{Background and Context}
+In modern engineering education, undergraduate students routinely seek career-advancing extracurricular opportunities, including technical internships, competitive hackathons, research fellowships, and industry scholarships. Despite the abundance of such programs, discovering relevant opportunities remains challenging due to fragmented distribution across scattered portals, social media channels, and mailing lists. Important eligibility criteria, application cutoffs, and required technical proficiencies are frequently buried in unstructured announcements.
+
+Nexora, the Campus Opportunity Radar, is designed to resolve this fragmentation. The platform serves as a centralized, intelligent web system tailored for university environments, enabling students to discover relevant opportunities, evaluate their eligibility, and receive transparent, profile-tailored recommendations. Concurrently, it offers campus organizers and administrators a streamlined, AI-assisted review workflow to ingest and verify unstructured opportunity announcements into standardized, cataloged opportunities.
+
+\section{Problem Statement}
+University students encounter recurring friction when searching for technical opportunities:
+\begin{enumerate}
+  \item \textbf{Information Fragmentation:} Announcements are disseminated across disparate channels without standardization, leading to missed deadlines and poor discovery.
+  \item \textbf{Opaque Eligibility and Requirements:} Complex branch, semester, and technical prerequisite constraints are often buried in lengthy prose, making rapid eligibility verification difficult.
+  \item \textbf{Unstructured Organizer Submissions:} Program organizers and student bodies publish announcements in freeform text, placing an administrative burden on campus coordinators to manually extract, validate, and publish opportunity records.
+  \item \textbf{Lack of Personalized Prioritization:} Existing bulletin boards present static lists rather than prioritizing opportunities aligned with individual student skillsets, career tracks, and academic timelines.
+\end{enumerate}
+
+\needspace{16\baselineskip}
+\section{Project Objectives}
+The primary objectives of the Nexora project include:
+\begin{enumerate}
+  \item \textbf{Centralized Opportunity Management:} Develop a unified full-stack platform for students to browse, filter, bookmark, and track technical opportunities across categories such as internships, hackathons, and research programs.
+  \item \textbf{Deterministic Algorithmic Matching:} Implement a rule-based scoring engine that computes student-opportunity compatibility across skills, academic eligibility, career interests, and deadline urgency.
+  \item \textbf{Semi-Automated Ingestion Pipeline:} Integrate Google Gemini to extract structured opportunity records from raw organizer text and route them into an administrative verification pipeline.
+  \item \textbf{Role-Based Security and Isolation:} Enforce secure JWT-based authentication and role-based access control (RBAC) separating student, organizer, and administrator permissions.
+  \item \textbf{Production Engineering and Optimization:} Build a modular, test-driven application incorporating database query optimizations, indexing, and frontend code splitting for responsive performance.
+\end{enumerate}
+
+% ===== CHAPTER 2: METHODOLOGY & DESIGN =====
+
+\chapter{Methodology and Design}
+
+\section{System Architecture}
+
+Nexora is designed as a decoupled, three-tier web application consisting of a React Single Page Application (SPA) frontend, a FastAPI RESTful backend service, and a PostgreSQL relational database. Rather than a distributed microservices deployment, the backend is architected as a modular application deployed on Render, housing authentication, opportunity cataloging, recommendation scoring, and Gemini-assisted ingestion within unified service boundaries. The frontend is deployed on Vercel, and persistent storage is managed via Neon Serverless PostgreSQL.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={rectangle, draw=black!60, thick, minimum width=3.6cm, minimum height=0.95cm, align=center, rounded corners=3pt, text width=3.4cm, font=\small, fill=blue!5},
+        db/.style={cylinder, draw=black!60, thick, minimum width=3.2cm, minimum height=1.15cm, shape border rotate=90, aspect=0.25, align=center, font=\small, fill=orange!10},
+        arrow/.style={->, thick, >=stealth, draw=black!70},
+        linklabel/.style={font=\scriptsize, fill=white, inner sep=2pt, align=center}
+    ]
+        % Vertical three-tier flow keeps labels separate from the node text.
+        \node[box, fill=teal!10] (client) at (0,3.0) {React 18 SPA\\(Vite / Vercel)};
+        \node[box, fill=blue!7] (api) at (0,1.3) {FastAPI Backend\\(Render)};
+        \node[db] (db) at (0,-1.5) {PostgreSQL\\(Neon)};
+        \node[box, fill=purple!10] (gemini) at (6.3,1.3) {Google Gemini API\\(gemini-3.6-flash)};
+
+        \draw[arrow,<->] (client.south) -- node[linklabel,left=3pt] {REST API / JWT} (api.north);
+        \draw[arrow,<->] (api.south) -- node[linklabel,left=3pt] {SQLAlchemy} (db.north);
+        \draw[arrow,<->] (api.east) -- node[linklabel,above=3pt] {Structured JSON} (gemini.west);
+    \end{tikzpicture}
+    \caption{Nexora High-Level System Architecture}
+    \label{fig:architecture}
+\end{figure}
+
+\subsection{Technical Stack}
+\begin{itemize}
+  \item \textbf{Frontend:} React 18, Vite, TypeScript, Tailwind CSS, and React Router DOM, deployed on Vercel~\cite{react, vite, vercel}.
+  \item \textbf{Backend:} Python 3.11, FastAPI~\cite{fastapi}, SQLAlchemy (Object Relational Mapping), Alembic~\cite{alembic} (Schema Migrations), and Pydantic (Data Validation), deployed on Render~\cite{render}.
+  \item \textbf{Database:} PostgreSQL hosted on Neon~\cite{neon, postgresql}, utilizing the \texttt{citext} extension for case-insensitive skill and interest uniqueness.
+  \item \textbf{AI Service:} Google Gemini API (\texttt{gemini-3.6-flash})~\cite{gemini} using the official \texttt{google-genai} SDK for structured JSON extraction.
+  \item \textbf{Development and Testing:} Docker Compose (local database containerization), Pytest with FastAPI \texttt{TestClient}, and GitHub Actions for continuous integration.
+\end{itemize}
+
+\section{Implementation Details}
+
+\subsection{Authentication and Authorization}
+Security in Nexora is established through JSON Web Tokens (JWT) signed with HMAC-SHA256 and BCrypt password hashing. The user model defines three distinct roles via the \texttt{UserRole} enum: \texttt{STUDENT}, \texttt{ORGANIZER}, and \texttt{ADMIN}.
+
+FastAPI dependency injection manages request authentication by inspecting the \texttt{Authorization: Bearer <token>} header through \texttt{get\_current\_user}. Role-based access control is enforced via route-level dependencies. For example, administrative operations—such as fetching pending submissions (\path{GET /submissions/pending}), invoking AI-assisted review (\path{GET /submissions/\{id\}/review}), and approving or rejecting submissions (\path{POST /submissions/\{id\}/approve}, \path{POST /submissions/\{id\}/reject})—require the \texttt{require\_admin} dependency. This backend authorization protects the corresponding client-side review queue interface (\path{/admin/review-queue}).
+
+\subsection{Rule-Based Recommendation Engine}
+Unlike opaque machine-learning models, Nexora employs a transparent, deterministic rule-based algorithm to evaluate and rank opportunities for each student. The recommendation service (\texttt{backend/app/services/recommendation\_service.py}) scores opportunities across five weighted dimensions:
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.8cm} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.8cm}}
+\toprule
+\textbf{Dimension} & \textbf{Evaluation Method} & \textbf{Weight} \\ \midrule
+Skill Overlap & Normalized set intersection: $|S_{\text{student}} \cap S_{\text{opp}}| / |S_{\text{opp}}|$ & $30.0\%$ \\
+\addlinespace[3pt]
+Academic Eligibility & Branch and semester validation against constraints & $25.0\%$ \\
+\addlinespace[3pt]
+Interest Match & Substring match against opportunity category & $20.0\%$ \\
+\addlinespace[3pt]
+Deadline Proximity & Time-decay sliding scale based on days remaining & $15.0\%$ \\
+\addlinespace[3pt]
+Mode Preference & Exact match on mode (Online, Offline, Hybrid) & $10.0\%$ \\ \bottomrule
+\end{tabularx}
+\caption{Recommendation Engine Scoring Weights and Dimensions}
+\label{tab:scoring}
+\end{table}
+
+\textbf{Mathematical Formulation:} For a student profile $P$ and opportunity $O$, the total score $S_{\text{total}}(P, O) \in [0, 100]$ is computed as:
+\begin{equation}
+S_{\text{total}} = 100 \times \left( 0.30 \cdot S_{\text{skill}} + 0.25 \cdot S_{\text{elig}} + 0.20 \cdot S_{\text{interest}} + 0.15 \cdot S_{\text{deadline}} + 0.10 \cdot S_{\text{mode}} \right)
+\end{equation}
+
+\textbf{Normalization Hoist Optimization:} Inside the scoring loop, computing normalized string sets repeatedly for every candidate opportunity incurs significant allocation overhead. The recommendation service pre-computes normalized lowercase sets of the student's skills and interests once outside the loop (\texttt{\_normalized()}), passing these pre-allocated sets directly into the scoring function.
+
+\textbf{Filtering and Lifecycle Handling:} The recommendation feed performs runtime pre-filtering. Opportunities with past deadlines ($\text{deadline} < \text{now}$) and opportunities for which the student is strictly ineligible (\texttt{status = "NOT\_ELIGIBLE"}) are bypassed. If an opportunity with a passed deadline is evaluated directly by the scoring function (e.g., during testing), the deadline dimension yields $0.0$. While the PostgreSQL schema defines an \texttt{EXPIRED} value in the \texttt{OpportunityStatus} enum, active filtering is primarily executed through dynamic deadline comparisons.
+
+\subsection{AI-Powered Ingestion Pipeline}
+When an organizer submits raw announcement text, Nexora parses the content using the Google Gemini API (\texttt{gemini-3.6-flash}). The backend utilizes the \texttt{generate\_structured} method with a Pydantic schema to enforce strict JSON structure covering the title, description, category, organizer, deadline, mode, required skills, and eligible branches/semesters.
+
+\textbf{Transient Fault Handling:} In cloud deployments, external AI services occasionally experience transient service spikes. To guarantee system reliability, the Gemini client wrapper (\texttt{backend/app/ai/gemini.py}) configures \texttt{HttpRetryOptions} within the official \texttt{google-genai} SDK:
+\begin{itemize}
+  \item \textbf{Retry Strategy:} Up to 3 attempts with exponential backoff ($\text{base} = 2.0$, $\text{initial delay} = 1.0\text{s}$, $\text{max delay} = 10.0\text{s}$) and jitter.
+  \item \textbf{Status Codes Handled:} HTTP 408, 429, 500, 502, 503, and 504.
+  \item \textbf{Application Boundary:} If retries are exhausted, the endpoint catches \path{google.genai.errors.ServerError} and raises a controlled HTTP 503 response with a user-safe message, preventing unhandled 500 tracebacks from exposing internal details to the frontend.
+\end{itemize}
+
+% ===== CHAPTER 3: RESULTS & EVALUATION =====
+
+\chapter{Results and Evaluation}
+
+\section{Testing Methodology}
+The project employs automated testing using \texttt{pytest} combined with FastAPI's \texttt{TestClient}. The testing suite encompasses:
+\begin{itemize}
+  \item \textbf{Unit Testing:} Verification of isolated components including password hashing, JWT generation, eligibility rule checking, and scoring sub-functions.
+  \item \textbf{Integration Testing:} Execution of full API request lifecycles against test database sessions, verifying authentication, bookmark toggles, application status transitions, and opportunity search filters.
+  \item \textbf{External Service Mocking:} Mocking the Gemini client to verify retry behavior, backoff configuration, and HTTP 503 boundary translation without issuing billable external API requests.
+\end{itemize}
+
+\section{Performance Metrics and Outcomes}
+
+Verified implementation results from the current codebase are summarized below:
+
+
+
+\subsection{Frontend Bundle Optimization}
+In initial builds where all application routes were bundled into a single entry script, the main JavaScript bundle measured $366.89$ kB (uncompressed). By implementing route-based code splitting using \texttt{React.lazy()} and \texttt{Suspense} in \texttt{App.tsx}, heavy page components (such as the \texttt{Dashboard}, \texttt{AdminReviewQueue}, and \texttt{Recommendations} views) are separated into individual chunks. In the current production build, the uncompressed entry bundle has been reduced to $278.55$ kB ($84.33$ kB gzipped), deferring non-essential code until navigated to by the client.
+
+\needspace{6\baselineskip}
+\subsection{Database Query Optimizations}
+Two key optimizations were implemented at the data access layer:
+\begin{enumerate}
+  \item \textbf{Eager Loading Relationships:} In the opportunity repository (\path{backend/app/repositories/opportunity_repository.py}), database queries for opportunity retrieval apply SQLAlchemy eager loading via \texttt{joinedload(Opportunity.skills)} and \texttt{joinedload(Opportunity.eligibility)}. This resolves the N+1 query problem by loading the parent opportunity entity alongside its associated skill mappings and eligibility criteria within a single SQL \texttt{JOIN}, rather than issuing separate \texttt{SELECT} queries for each child record.
+  \item \textbf{Targeted Indexing:} Migration \path{84ed6c60ef51_add_indexes.py} introduces explicit B-tree indexes on \texttt{opportunities(category)}, \texttt{opportunities(deadline)}, and \texttt{opportunities(status)}, accelerating filter and sort operations during search and recommendation queries.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Metric / Component} & \textbf{Verified Implementation Outcome} \\
+\midrule
+Automated Test Results & 77 tests passing locally across 14 test modules ($100\%$ pass rate) \\
+\addlinespace[3pt]
+Frontend Entry Bundle (Uncompressed) & 278.55~kB (reduced from initial 366.89~kB uncompressed via route splitting) \\
+\addlinespace[3pt]
+Frontend Entry Bundle (Gzip Compressed) & 84.33~kB \\
+\addlinespace[3pt]
+Database Indexing & B-tree indexes on category, deadline, and status columns; case-insensitive \texttt{citext} unique indexes on skills and interests \\
+\addlinespace[3pt]
+Eager Loading (N+1 Elimination) & SQLAlchemy \texttt{joinedload()} applied to \texttt{Opportunity.skills} and \texttt{Opportunity.eligibility} \\
+\addlinespace[3pt]
+Continuous Integration & Automated GitHub Actions CI workflow configured for migrations, linting, and automated test execution \\
+\bottomrule
+\end{tabularx}
+\caption{Verified Project Engineering Metrics}
+\label{tab:performance}
+\end{table}
+
+\needspace{3\baselineskip}
+\section{Analysis of Results and Challenges}
+\begin{itemize}
+  \item \textbf{Handling Transient AI Service Failures:} During initial integration of Gemini extraction, transient HTTP 503 errors under load disrupted submission workflows. Configuring exponential backoff with jitter and catching \texttt{ServerError} at the FastAPI boundary resolved this instability, converting unhandled server crashes into controlled, retryable status codes.
+  \item \textbf{Deterministic Matching vs. Black-Box ML:} A key architectural decision was selecting a rule-based algorithm over machine learning models for recommendations. The deterministic engine provides explainable match reasons (e.g., specific skill overlaps and upcoming deadlines) and predictable execution times without requiring continuous training data.
+  \item \textbf{Evaluation Limitations:} At this mid-semester stage, evaluation has focused on unit, integration, and build performance. Formal user-study evaluations, real-world application conversion rates, and multi-user load testing have not yet been conducted and are designated for future project phases.
+\end{itemize}
+
+% ===== CHAPTER 4: CONCLUSION =====
+
+\chapter{Conclusion}
+
+\section{Summary of Work}
+During the mid-semester development period, Nexora has evolved from concept into a functional, decoupled three-tier application. The team has implemented:
+\begin{itemize}
+  \small
+  \item A responsive React 18 frontend with route-based code splitting and protected routing.
+  \item A FastAPI backend providing RESTful endpoints for authentication, profile management, bookmarks, and opportunity cataloging.
+  \item A PostgreSQL schema with case-insensitive unique skills and indexes on critical query paths.
+  \item A transparent 5-factor recommendation engine with set-based skill matching.
+  \item An AI-assisted opportunity extraction pipeline utilizing Gemini with production-hardened retries.
+  \item A test suite of 77 automated test cases passing locally across all 14 test modules ($100\%$ pass rate), with automated test execution configured in GitHub Actions CI.
+\end{itemize}
+
+\section{Key Findings}
+\begin{itemize}
+  \item \textbf{Explainability Drives Trust:} In educational and career tools, students benefit significantly from transparent match breakdowns showing why an opportunity was recommended rather than unexplainable relevance scores.
+  \item \textbf{Resilience Across Boundaries:} Integrating third-party cloud APIs requires defensive boundary handling, including structured schema validation, exponential retry backoff, and graceful HTTP error mapping.
+\end{itemize}
+
+\section{Future Work and Recommendations}
+\begin{enumerate}
+  \small
+  \item \textbf{Real-Time Deadline Notifications:} Introduce WebSocket or automated email notifications to alert students when bookmarked opportunities approach their deadlines.
+  \item \textbf{Application Status Analytics:} Expand the student application tracker into a pipeline view with aggregated statistics on application progress.
+  \item \textbf{Performance and Load Benchmarking:} Conduct simulated load testing on the recommendation endpoints under concurrent student request patterns.
+  \item \textbf{User Evaluation:} Conduct structured user feedback sessions with student cohorts to refine recommendation scoring weights.
+\end{enumerate}
+
+\section{Final Remarks}
+Nexora demonstrates a solid engineering foundation for solving campus opportunity fragmentation. By combining modern web technologies, resilient AI extraction, and transparent algorithmic scoring, the platform delivers an effective, test-verified solution ready for further enhancement in the semester's remaining development cycle.
+
+% ===== BIBLIOGRAPHY =====
+\printbibliography[heading=bibintoc]
+
+\end{document}
