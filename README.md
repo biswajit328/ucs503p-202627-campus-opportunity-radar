@@ -176,6 +176,7 @@ Never commit secrets. You will need the following variable names configured in y
 
 **Backend:**
 - `DATABASE_URL` (e.g., `postgresql+psycopg://user:password@localhost:5432/nexora_dev`)
+- `TEST_DATABASE_URL` for backend tests (must target a separate local database ending in `_test` or `_testing`; see [backend/TESTING.md](backend/TESTING.md))
 - `JWT_SECRET`
 - `GEMINI_API_KEY`
 - `ALLOWED_ORIGINS` (e.g., `http://localhost:5173`)

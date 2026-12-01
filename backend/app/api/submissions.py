@@ -17,6 +17,7 @@ from app.services.submission_service import (
     review_submission,
     submit_opportunity_text,
 )
+from app.services.opportunity_service import DuplicateOpportunityError
 
 router = APIRouter(prefix="/submissions", tags=["submissions"])
 
@@ -46,6 +47,11 @@ def approve_submission_route(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Submission already reviewed")
     except InvalidExtractionError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except DuplicateOpportunityError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Opportunity duplicates existing record {e.opportunity_id}",
+        )
     except ServerError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="AI review service is temporarily unavailable. Please try again shortly.")
     return {"opportunity_id": opportunity.id}

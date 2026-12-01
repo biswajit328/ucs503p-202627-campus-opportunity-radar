@@ -11,6 +11,7 @@ from app.repositories.opportunity_repository import create_opportunity
 from app.repositories.organization_repository import get_organization_by_owner
 from app.repositories.skill_repository import get_or_create_skill
 from app.repositories.submission_repository import create_submission, get_submission, save_submission
+from app.services.opportunity_service import _check_duplicate
 
 
 class OrganizationRequiredError(Exception):
@@ -59,6 +60,8 @@ def approve_submission(db: Session, admin: User, submission_id: int) -> Opportun
         raise InvalidExtractionError("Extracted deadline is not a valid date")
 
     deadline_dt = datetime.combine(review.parsed_deadline, time.min, tzinfo=timezone.utc)
+
+    _check_duplicate(db, extracted.title, extracted.organizer, None)
 
     opportunity = Opportunity(
         title=extracted.title,

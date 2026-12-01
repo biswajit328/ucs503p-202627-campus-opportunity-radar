@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
@@ -28,7 +28,7 @@ def list_opportunities(db: Session, skip: int = 0, limit: int = 20) -> list[Oppo
     return (
         db.query(Opportunity)
         .options(joinedload(Opportunity.skills), joinedload(Opportunity.eligibility))
-        .filter(Opportunity.status == OpportunityStatus.APPROVED)
+        .filter(Opportunity.status == OpportunityStatus.APPROVED, Opportunity.deadline >= datetime.now(timezone.utc))
         .order_by(Opportunity.deadline.asc())
         .offset(skip)
         .limit(limit)
@@ -53,7 +53,7 @@ def search_opportunities(
     query = (
         db.query(Opportunity)
         .options(joinedload(Opportunity.skills), joinedload(Opportunity.eligibility))
-        .filter(Opportunity.status == OpportunityStatus.APPROVED)
+        .filter(Opportunity.status == OpportunityStatus.APPROVED, Opportunity.deadline >= datetime.now(timezone.utc))
     )
 
     if keyword:

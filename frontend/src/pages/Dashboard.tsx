@@ -6,7 +6,7 @@ import { TopMatchBespoke } from "../components/TopMatchBespoke";
 import { IconSpark, IconBriefcase, IconClipboard } from "../components/icons";
 import { api } from "../api/client";
 import { getRecommendations } from "../api/recommendations";
-import { searchOpportunities } from "../api/opportunities";
+import { getOpportunities } from "../api/opportunities";
 import { getMyBookmarks, addBookmark, removeBookmark } from "../api/bookmarks";
 import { getApplications } from "../api/applications";
 import { getDeadlineUrgency, formatDeadline, daysUntil } from "../utils/deadline";
@@ -15,8 +15,10 @@ import type { Recommendation } from "../types/recommendation";
 import type { Opportunity } from "../types/opportunity";
 import type { Application } from "../types/application";
 import type { Bookmark } from "../types/bookmark";
+import { clearRecentlyViewed, readRecentlyViewed } from "../utils/opportunityHistory";
 
 export function Dashboard() {
+  const [recentIds, setRecentIds] = useState(() => readRecentlyViewed().map((item) => item.id));
   const [profile, setProfile] = useState<StudentProfileOut | null>(null);
   const [topMatches, setTopMatches] = useState<Recommendation[]>([]);
   const [allOpportunities, setAllOpportunities] = useState<Opportunity[]>([]);
@@ -34,7 +36,7 @@ export function Dashboard() {
 
       try {
         const [opps, bookmarks, apps] = await Promise.all([
-          searchOpportunities({}),
+          getOpportunities(100),
           getMyBookmarks().catch(() => []),
           getApplications().catch(() => []),
         ]);
@@ -249,6 +251,18 @@ export function Dashboard() {
               ) : (
                 /* LOW-DATA STATE FILLER */
                 <div className="flex flex-col gap-10 animate-fade-in-up stagger-2">
+
+                  <section>
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-[10px] font-semibold tracking-[0.2em] text-ink-muted uppercase">Recently Viewed</h2>
+                      {recentIds.length > 0 && <button onClick={() => { clearRecentlyViewed(); setRecentIds([]); }} className="text-[11px] font-medium text-ink-muted hover:text-teal-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300">Clear history</button>}
+                    </div>
+                    {recentIds.length ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{recentIds.slice(0, 10).map((id) => {
+                      const opportunity = allOpportunities.find((item) => item.id === id);
+                      if (!opportunity) return null;
+                      return <Link key={id} to={`/opportunities?open=${id}`} className="rounded-xl border border-navy-700 bg-navy-800/70 p-4 transition-colors hover:border-teal-400/40 focus-visible:outline-2 focus-visible:outline-teal-300"><p className="font-display text-sm font-semibold text-ink">{opportunity.title}</p><p className="mt-1 text-xs text-ink-muted">{opportunity.organizer} · {opportunity.category}</p><p className="mt-2 text-[11px] text-ink-muted">{opportunity.mode} · Deadline {formatDeadline(opportunity.deadline)}</p></Link>;
+                    })}</div> : <p className="rounded-xl border border-dashed border-navy-700 p-5 text-sm text-ink-muted">Opportunities you open will appear here for quick access.</p>}
+                  </section>
 
                   {/* CLOSING SOON (if any) */}
                   {closingSoon.length > 0 && (

@@ -19,6 +19,7 @@ const Bookmarks = lazy(() => import("./pages/Bookmarks").then(module => ({ defau
 const Applications = lazy(() => import("./pages/Applications").then(module => ({ default: module.Applications })));
 const Organizer = lazy(() => import("./pages/Organizer").then(module => ({ default: module.Organizer })));
 const AdminReviewQueue = lazy(() => import("./pages/AdminReviewQueue").then(module => ({ default: module.AdminReviewQueue })));
+const OpportunityCompare = lazy(() => import("./pages/OpportunityCompare").then(module => ({ default: module.OpportunityCompare })));
 
 function FullPageLoader() {
   return (
@@ -45,6 +46,7 @@ function App() {
                 <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
                 <Route path="/bookmarks" element={<ProtectedRoute><Bookmarks /></ProtectedRoute>} />
                 <Route path="/applications" element={<ProtectedRoute><Applications /></ProtectedRoute>} />
+                <Route path="/compare" element={<ProtectedRoute><OpportunityCompare /></ProtectedRoute>} />
                 <Route path="/organizer" element={<ProtectedRoute><Organizer /></ProtectedRoute>} />
                 <Route path="/admin/review-queue" element={<ProtectedRoute><RoleRoute allowedRoles={["ADMIN"]}><AdminReviewQueue /></RoleRoute></ProtectedRoute>} />
                 <Route path="*" element={<Navigate to="/" replace />} />

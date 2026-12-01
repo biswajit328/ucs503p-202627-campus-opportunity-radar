@@ -2,6 +2,9 @@ import { useEffect } from "react";
 import type { Opportunity } from "../types/opportunity";
 import { getDeadlineUrgency, formatDeadline, urgencyStyles, daysUntil } from "../utils/deadline";
 import { getCategoryStyle } from "../utils/category";
+import { recordOpportunityView, readComparisonIds, toggleComparisonId } from "../utils/opportunityHistory";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 interface Props {
   opportunity: Opportunity;
@@ -20,12 +23,15 @@ export function OpportunityDetailModal({
   onToggleBookmark,
   toggling,
 }: Props) {
+  const [comparisonIds, setComparisonIds] = useState(readComparisonIds);
+  const [compareMessage, setCompareMessage] = useState("");
   const urgency = getDeadlineUrgency(opportunity.deadline);
   const category = getCategoryStyle(opportunity.category);
   const days = daysUntil(opportunity.deadline);
 
   useEffect(() => {
     if (!isOpen) return;
+    recordOpportunityView(opportunity.id);
     document.body.classList.add("modal-open");
 
     const handleEsc = (e: KeyboardEvent) => {
@@ -37,7 +43,7 @@ export function OpportunityDetailModal({
       document.body.classList.remove("modal-open");
       document.removeEventListener("keydown", handleEsc);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, opportunity.id]);
 
   if (!isOpen) return null;
 
@@ -218,6 +224,13 @@ export function OpportunityDetailModal({
               {isBookmarked ? "✓ Saved" : "Save"}
             </button>
           </div>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <button onClick={() => { const result = toggleComparisonId(opportunity.id); setComparisonIds(result.ids); setCompareMessage(result.limitReached ? "Compare up to 3 opportunities at a time." : ""); }} className="text-sm font-medium text-ink-muted hover:text-teal-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300">
+              {comparisonIds.includes(opportunity.id) ? "Remove from comparison" : "＋ Compare"}
+            </button>
+            {comparisonIds.length > 0 && <Link to="/compare" onClick={onClose} className="text-sm font-semibold text-teal-300 hover:text-teal-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300">Compare ({comparisonIds.length}) →</Link>}
+          </div>
+          {compareMessage && <p role="status" className="mt-2 text-xs text-amber-300">{compareMessage}</p>}
         </div>
       </div>
     </div>

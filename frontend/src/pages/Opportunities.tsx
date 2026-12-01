@@ -12,6 +12,7 @@ import { IconList } from "../components/icons";
 import type { Opportunity, OpportunitySearchParams } from "../types/opportunity";
 
 import { useSearchParams } from "react-router-dom";
+import { recordOpportunityView } from "../utils/opportunityHistory";
 
 export function Opportunities() {
   const [searchParams] = useSearchParams();
@@ -134,6 +135,17 @@ export function Opportunities() {
     }
   };
 
+  useEffect(() => {
+    const openId = Number(searchParams.get("open"));
+    if (!openId || !opportunities.length) return;
+    const opportunity = opportunities.find((item) => item.id === openId);
+    if (opportunity) {
+      recordOpportunityView(openId);
+      const timeout = window.setTimeout(() => setSelectedOpp(opportunity), 0);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [opportunities, searchParams]);
+
   return (
     <AppShell>
       <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10">
@@ -185,7 +197,7 @@ export function Opportunities() {
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {opportunities.map((opp) => (
-              <div key={opp.id} onClick={() => setSelectedOpp(opp)} className="cursor-pointer">
+              <div key={opp.id} onClick={() => { setSelectedOpp(opp); recordOpportunityView(opp.id); }} className="cursor-pointer">
                 <OpportunityCard
                   opportunity={opp}
                   isBookmarked={bookmarkedIds.has(opp.id)}

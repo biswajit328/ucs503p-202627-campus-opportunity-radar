@@ -57,6 +57,33 @@ def test_admin_can_create_opportunity():
     assert data["eligibility"]["eligible_branches"] == ["CSE", "IT"]
 
 
+def test_create_rejects_normalized_title_and_organization_duplicate():
+    headers = _register_and_login(UserRole.ADMIN)
+    first = _sample_payload("  Normalized Listing  ")
+    first["organizer"] = "Example Org"
+    first["registration_url"] = "https://apply.example.org/first"
+    assert client.post("/opportunities", json=first, headers=headers).status_code == 201
+
+    duplicate = _sample_payload("normalized   listing")
+    duplicate["organizer"] = " example   org "
+    duplicate["registration_url"] = "https://apply.example.org/second"
+    response = client.post("/opportunities", json=duplicate, headers=headers)
+    assert response.status_code == 409
+    assert "existing record" in response.json()["detail"]
+
+
+def test_create_rejects_normalized_application_url_duplicate():
+    headers = _register_and_login(UserRole.ADMIN)
+    first = _sample_payload("URL Candidate One")
+    first["registration_url"] = "https://apply.example.org/shared/"
+    assert client.post("/opportunities", json=first, headers=headers).status_code == 201
+
+    duplicate = _sample_payload("URL Candidate Two")
+    duplicate["registration_url"] = "HTTPS://APPLY.EXAMPLE.ORG/shared"
+    response = client.post("/opportunities", json=duplicate, headers=headers)
+    assert response.status_code == 409
+
+
 def test_student_cannot_create_opportunity():
     headers = _register_and_login(UserRole.STUDENT)
     response = client.post("/opportunities", json=_sample_payload(), headers=headers)

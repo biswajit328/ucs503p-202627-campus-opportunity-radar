@@ -18,6 +18,7 @@ from app.models.opportunity import OpportunityCategory, OpportunityMode
 from app.models.user import User
 from app.schemas.opportunity import OpportunityCreate, OpportunityOut, OpportunityUpdate
 from app.services.opportunity_service import (
+    DuplicateOpportunityError,
     OpportunityNotFoundError,
     create_new_opportunity,
     delete_opportunity_by_id,
@@ -36,7 +37,13 @@ def create_opportunity_route(
     db: Session = Depends(get_db),
     _user: User = Depends(require_organizer_or_admin),
 ):
-    return create_new_opportunity(db, _user, payload)
+    try:
+        return create_new_opportunity(db, _user, payload)
+    except DuplicateOpportunityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Opportunity duplicates existing record {exc.opportunity_id}",
+        )
 
 
 @router.get("", response_model=list[OpportunityOut])
@@ -103,6 +110,11 @@ def update_opportunity_route(
         return update_existing_opportunity(db, _user, opportunity_id, payload)
     except OpportunityNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Opportunity not found")
+    except DuplicateOpportunityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Opportunity duplicates existing record {exc.opportunity_id}",
+        )
 
 
 @router.delete("/{opportunity_id}", status_code=status.HTTP_204_NO_CONTENT)
