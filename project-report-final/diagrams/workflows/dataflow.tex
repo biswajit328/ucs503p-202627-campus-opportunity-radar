@@ -1,0 +1,64 @@
+\begin{figure}[H]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={extbox,minimum width=2.9cm,minimum height=14mm,text width=2.55cm},
+  proc/.style={draw=NexoraNavy,fill=NexoraBlue,rounded corners=6pt,minimum width=4.25cm,minimum height=16mm,text width=3.75cm,align=center,font=\small,thick,inner sep=3pt},
+  procwide/.style={proc,minimum width=5.65cm,text width=5.05cm},
+  store/.style={dataStore,text width=3.7cm,minimum width=4.35cm,minimum height=16mm},
+  external/.style={extbox,minimum width=4.35cm,minimum height=17mm,text width=3.85cm},
+  flow/.style={draw=NexoraTeal,thick,-{Stealth[length=2.4mm]}},
+  flowboth/.style={draw=NexoraTeal,thick,{Stealth[length=2.3mm]}-{Stealth[length=2.3mm]}},
+  flowlab/.style={font=\scriptsize,fill=white,inner sep=1.6pt,align=center,text=NexoraNavy}
+]
+% Lane headings and separator.
+\node[anchor=west,font=\small\bfseries,text=NexoraTeal] at (-12.7,8.0) {STUDENT DISCOVERY};
+\draw[NexoraTeal!45,thin] (-12.7,7.65)--(14.2,7.65);
+
+% Student-facing discovery and profile path.
+\node[actor] (student) at (-11.1,4.8) {Student};
+\node[proc] (p1) at (-6.4,4.8) {1.0\\Student interface\\Search and profile actions};
+\node[proc] (p2) at (-0.3,4.8) {2.0\\API authentication\\and request routing};
+\node[procwide] (p3) at (6.2,4.8) {3.0\\Profile, opportunity discovery\\and deterministic recommendations};
+\node[store] (d1) at (12.4,6.45) {D1\\Users and student profiles};
+\node[store] (d2) at (12.4,2.95) {D2\\Opportunity catalogue};
+
+\draw[flow] (student.east)--(p1.west);
+\draw[flow] (p1.east)--(p2.west);
+\draw[flow] (p2.east)--(p3.west);
+\draw[flow] (p3.north east)--(9.5,5.65)--(9.5,6.45)--(d1.west);
+\draw[flow] (p3.south east)--(9.5,3.95)--(9.5,2.95)--(d2.west);
+
+% Organizer submission path and pending record.
+\node[anchor=west,font=\small\bfseries,text=NexoraTeal] at (-12.7,0.15) {ORGANIZER SUBMISSION AND ADMINISTRATOR REVIEW};
+\draw[NexoraTeal!45,thin] (-12.7,-0.20)--(14.2,-0.20);
+\node[actor] (organizer) at (-11.1,-2.15) {Organizer};
+\node[proc] (p4) at (-6.35,-2.15) {4.0\\Submit raw announcement};
+\node[store] (d3) at (-0.5,-2.15) {D3\\Pending submissions\\Raw payload (JSONB)};
+\draw[flow] (organizer.east)--(p4.west);
+\draw[flow] (p4.east)--(d3.west);
+
+% Administrator review, extraction, validation and outcomes.
+\node[actor] (admin) at (-7.0,-6.25) {Administrator};
+\node[proc] (p5) at (-0.5,-6.25) {5.0\\Admin review queue\\Request AI extraction};
+\node[external] (gemini) at (5.25,-6.25) {Google Gemini API\\Structured extraction};
+\node[proc] (p6) at (11.2,-6.25) {6.0\\Validate extracted fields\\Check deadlines / duplicates\\Approve or reject};
+
+\draw[flow] (admin.east)--(p5.west);
+\draw[flow] (d3.south)--(p5.north);
+\draw[flowboth] (p5.east)--(gemini.west);
+\draw[flow] (gemini.east)--(p6.west);
+
+% Review outcome updates D3. This routed return path stays below all process nodes.
+\draw[flow] (p6.south west)--(8.45,-8.55)--(2.55,-8.55)--(2.55,-2.85)--(d3.south east);
+
+
+% Approved records are published to the same catalogue used by student discovery.
+\draw[flow] (p6.north east)--(14.85,-5.15)--(14.85,2.95)--(d2.east);
+
+
+\end{tikzpicture}%
+}%
+\caption{Level 1 data-flow diagram (as built). The upper lane shows student requests passing through the interface and authenticated API to profile and opportunity data. The lower lane shows the implemented contribution lifecycle: organizers create pending submissions; administrators request Gemini-assisted extraction; Pydantic validation and date/duplicate checks support an approve/reject decision. Review status is written to the submission record, and an approved opportunity is added to the catalogue. Gemini is used for structured extraction only, not recommendation scoring.}
+\label{fig:dataflow}
+\end{figure}

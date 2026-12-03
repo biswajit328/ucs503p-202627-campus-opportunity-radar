@@ -1,0 +1,34 @@
+\chapter{Requirements Analysis and Scope}
+\section{Stakeholders and Roles}
+The backend defines three roles in \texttt{UserRole}: \texttt{STUDENT}, \texttt{ORGANIZER}, and \texttt{ADMIN}. Registration creates a user through the public authentication endpoint; the account role defaults to student in the ORM. The code provides role guards for administrator operations and organizer-or-administrator opportunity management. The repository does not document a self-service role-elevation or verification procedure, so the administrative provisioning path for organizer/admin accounts is not asserted here.
+
+\section{Functional Requirements}
+\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{p{0.8cm}p{5.9cm}p{1.8cm}p{5.2cm}}
+\caption{Functional requirement traceability based on the audited implementation}\label{tab:reqtrace}\\
+\toprule ID & Requirement & Status & Evidence \\
+\midrule\endfirsthead\toprule ID & Requirement & Status & Evidence \\
+\midrule\endhead
+FR-01 & Register and log in; resolve current user from a bearer token & Implemented & \texttt{api/auth.py}, \texttt{api/users.py}; auth tests \\
+FR-02 & Create, retrieve, and update the current student's profile, skills, and interests & Implemented & \texttt{api/profiles.py}; profile model/service/tests \\
+FR-03 & Browse opportunities with pagination and filter/search by fields & Implemented & \texttt{GET /opportunities}, \texttt{/search}; search tests \\
+FR-04 & Produce ranked, explainable recommendations for a profiled student & Implemented & \texttt{recommendation/scoring.py}; scoring tests \\
+FR-05 & Bookmark and unbookmark opportunities and list saved items & Implemented & bookmark routes/service/tests \\
+FR-06 & Track application states and update a student's own tracking item & Implemented & application routes/service/tests \\
+FR-07 & Create an organization and submit raw announcement text & Implemented & organization/submission routes and tests \\
+FR-08 & Extract structured fields and validate extraction for review & Implemented & Gemini provider, Pydantic schema, validation/tests \\
+FR-09 & Let administrators inspect, approve, or reject pending submissions & Implemented & submission routes/service and tests \\
+FR-10 & Organizer/admin direct opportunity create, update, and delete & Implemented & opportunity routes and service \\
+FR-11 & Learn preferences from student saves or feedback & Not implemented & no feedback model/update path in scorer \\
+FR-12 & Send email/push reminders and calendar events & Future scope & no notification/calendar service found \\
+\bottomrule\end{longtable}
+\normalsize\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.12}
+
+\section{Non-Functional Requirements}
+The architecture targets separation of presentation, API, business services, repositories, and persistence. Pydantic schemas provide input/output validation; SQL constraints and foreign keys protect selected integrity rules; database migrations track schema changes. Authentication uses signed JWTs and bcrypt password hashing. Search endpoints apply pagination limits (default 20, maximum 100); recommendation requests cap the requested result count at 100, while the service currently scores at most 200 fetched opportunities. CORS origins are configurable. These properties are visible in code and configuration; no latency, availability, or load objective was measured for this report.
+
+\section{User Stories and Use Cases}
+As a student, I can maintain a profile so that recommendations reflect my skills, interests, branch, semester, and preferences. I can search, inspect, bookmark, and track applications against opportunities. As an organizer, I can create an organization and submit an announcement as text. As an administrator, I can inspect the source and extraction, then approve or reject a pending submission. Fig.~\ref{fig:usecase} gives a role-oriented summary of these flows.
+
+\section{Constraints and Limitations}
+The recommendation service scores at most 200 fetched opportunities, so relevant records outside that window may be omitted. Submission approval does not persist extracted eligibility arrays, which can leave approved records with uncertain eligibility. Approval reruns extraction; a manually corrected extraction snapshot is not persisted. These limitations are discussed in Chapters 6 and 7.

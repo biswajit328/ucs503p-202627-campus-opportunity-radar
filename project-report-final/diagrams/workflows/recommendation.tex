@@ -1,0 +1,20 @@
+\begin{figure}[H]\centering
+\resizebox{!}{0.68\textheight}{%
+\begin{tikzpicture}[node distance=5mm,flowStep/.style={process,text width=8.6cm,minimum height=8mm},calc/.style={process,fill=NexoraMint,text width=8.6cm,minimum height=8mm},decNode/.style={decision,minimum width=3.5cm,minimum height=12mm},arr/.style={flow}]
+\node[flowStep] (start) {1. Load authenticated student's profile};
+\node[flowStep,below=of start] (normalize) {2. Normalize skill and interest strings once into lowercase sets};
+\node[flowStep,below=of normalize] (fetch) {3. Fetch up to 200 candidate opportunities};
+\node[decNode,below=7mm of fetch] (valid) {Test/mock/debug title or expired deadline?};
+\node[calc,below left=9mm and 9mm of valid] (skip) {4. Exclude candidate};
+\node[calc,below right=9mm and 9mm of valid] (score) {5--9. Calculate skill 30\%, eligibility 25\%, interest 20\%, deadline 15\%, mode 10\%};
+\node[decNode,below=10mm of score] (eligible) {Eligibility status?};
+\node[calc,below left=9mm and 8mm of eligible] (drop) {10. NOT\_ELIGIBLE: discard};
+\node[calc,below right=9mm and 8mm of eligible] (rank) {11. Weighted total = 100 $\times\sum_i w_i s_i$; retain ELIGIBLE / UNCERTAIN};
+\node[flowStep,below=10mm of rank] (sort) {12--13. Sort descending; return requested top limit with explanations};
+\draw[arr] (start)--(normalize); \draw[arr] (normalize)--(fetch); \draw[arr] (fetch)--(valid);
+\draw[arr] (valid)--node[lab,above left]{yes} (skip); \draw[arr] (valid)--node[lab,above right]{no} (score);
+\draw[arr] (score)--(eligible); \draw[arr] (eligible)--node[lab,above left]{not eligible} (drop); \draw[arr] (eligible)--node[lab,above right]{eligible / uncertain} (rank); \draw[arr] (rank)--(sort);
+\end{tikzpicture}}%
+\caption{As-built recommendation workflow. Candidate retrieval is capped at 200; Gemini is not involved in scoring.}
+\label{fig:recoflow}
+\end{figure}

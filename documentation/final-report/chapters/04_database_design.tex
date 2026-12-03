@@ -1,0 +1,31 @@
+\chapter{Database Design and Data Modelling}
+\section{Overview and Entities}
+The SQLAlchemy models declare a normalized relational core. The model set includes users, student profiles, skills, interests, opportunities, eligibility, bookmarks, applications, organizations, and submissions, plus three association tables. Figure~\ref{app:erd} gives the complete entity relationship structure. Association tables are physical PostgreSQL tables; ORM relationships describe navigation and join behavior at application level.
+
+\section{Data Dictionary}
+\begin{longtable}{p{3.3cm}p{4.4cm}p{7.4cm}}
+\caption{Principal database tables and selected attributes}\label{tab:datadict}\\\toprule Table & Key attributes & Purpose and constraints \\\midrule\endfirsthead\toprule Table & Key attributes & Purpose and constraints \\\midrule\endhead
+users & id, email, hashed\_password, role, created\_at & Account identity; email unique/indexed; role enum \\
+student\_profiles & id, user\_id, name, branch, semester, year, preferred\_mode, preferred\_location & One profile per user; user\_id unique FK \\
+skills / interests & id, name & Shared vocabulary; CITEXT, unique and indexed names \\
+student\_skills / student\_interests & profile\_id, vocabulary\_id & Composite primary-key many-to-many links \\
+opportunities & id, title, description, category, organizer, deadline, mode, URLs, status, timestamps & Catalogue record; title/category/deadline/status indexed; enumerated category/mode/status \\
+opportunity\_skills & opportunity\_id, skill\_id & Composite primary-key many-to-many link \\
+opportunity\_eligibility & id, opportunity\_id, eligible\_branches, eligible\_semesters, is\_uncertain & One-to-one opportunity FK; branch and semester lists use PostgreSQL arrays \\
+bookmarks & id, student\_profile\_id, opportunity\_id, created\_at & Profile/opportunity FKs; unique pair prevents duplicate bookmark \\
+applications & id, student\_profile\_id, opportunity\_id, status, timestamps & Application tracking; enumerated lifecycle status \\
+organizations & id, name, owner\_user\_id, verified & One organization per owner by unique FK; verified flag \\
+submissions & id, organization\_id, raw\_payload, opportunity\_id, review\_status, reviewed\_by, submitted\_at & JSONB source payload; links submitter organization, created opportunity, and reviewer \\
+\bottomrule\end{longtable}
+
+\section{Relationships and Integrity}
+One user may have one student profile; a profile links to many skills and interests through composite-key association tables. Opportunities likewise link to many skills and have at most one eligibility row. Bookmarks connect profiles and opportunities and enforce uniqueness for that pair. Applications connect a profile to an opportunity and store a status. A user may own at most one organization. A submission belongs to an organization and may be associated with the resulting opportunity and reviewing user. Foreign keys provide referential links; the ORM specifies cascading deletion for opportunity eligibility. An explicit unique constraint exists for bookmark pairs, but the application model does not declare a unique profile/opportunity constraint.
+
+\section{Normalization and PostgreSQL Features}
+Skills and interests are separate shared entities rather than repeated strings on each profile; their many-to-many tables reduce duplication. Eligibility lists and raw source payload use PostgreSQL arrays and JSONB respectively, favoring practical application reads over fully normalized child rows for these particular structures. The code enables the CITEXT extension through a migration to provide case-insensitive uniqueness for skill and interest names. Other enum types model controlled states and categories.
+
+\section{Indexes and Migrations}
+Indexes cover account email, opportunity title, category, deadline, status, and case-insensitive skill/interest names. Alembic migrations create the initial account/profile data, shared skills/interests, applications, opportunities/eligibility, bookmarks, indexes, and organizer/submission tables. The Render manifest declares a pre-deploy migration command. Report generation did not connect to or migrate any database.
+
+\section{Data Integrity Caveat}
+The approval service creates an opportunity using extracted title, raw description, category, organizer, deadline, mode, location, skills, and source type. In the inspected code it does not create an \texttt{OpportunityEligibility} row from the extracted branch/academic-level fields, and it sets the registration URL to an empty string. Consequently, extraction fields and stored opportunity fields do not fully align. The ERD captures schema relationships, while the caveat describes current service behavior.

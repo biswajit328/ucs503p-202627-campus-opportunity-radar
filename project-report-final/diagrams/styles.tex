@@ -1,0 +1,20 @@
+% Shared palette and notation for all as-built Nexora diagrams.
+\definecolor{NexoraNavy}{HTML}{17324D}
+\definecolor{NexoraTeal}{HTML}{167D83}
+\definecolor{NexoraBlue}{HTML}{EAF2F7}
+\definecolor{NexoraMint}{HTML}{E7F3F0}
+\definecolor{NexoraGold}{HTML}{F8F0D8}
+\definecolor{NexoraGray}{HTML}{F3F5F6}
+\tikzset{
+  nbox/.style={draw=NexoraNavy,fill=NexoraBlue,rounded corners=2pt,align=center,font=\small,inner sep=5pt,thick},
+  sbox/.style={nbox,fill=NexoraMint},
+  extbox/.style={nbox,fill=NexoraGray,dashed},
+  aiBox/.style={nbox,fill=NexoraGold},
+  process/.style={draw=NexoraNavy,fill=NexoraBlue,rounded corners=2pt,align=center,font=\small,inner sep=5pt,thick},
+  decision/.style={draw=NexoraTeal,fill=NexoraGold,diamond,aspect=2.0,align=center,font=\small,inner sep=2pt,thick},
+  dataStore/.style={draw=NexoraNavy,fill=NexoraMint,shape=cylinder,aspect=0.25,shape border rotate=90,minimum height=12mm,align=center,font=\small,thick},
+  rel/.style={-{Stealth[length=2.2mm]},draw=NexoraNavy,thick},
+  flow/.style={-{Stealth[length=2.2mm]},draw=NexoraTeal,thick},
+  optional/.style={-{Stealth[length=2.2mm]},draw=NexoraNavy,thick,dashed},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1.2pt,align=center,text=NexoraNavy},
+}

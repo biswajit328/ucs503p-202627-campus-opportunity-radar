@@ -1,0 +1,18 @@
+\chapter{Feature Implementation}
+\section{Accounts and Student Profile}
+The authentication router exposes registration and login. Registration accepts email and password; the service hashes the password and creates the default role. Login verifies the password and returns an access token. Frontend context keeps authentication state and protected routes prevent unauthenticated access to application pages. The profile route supports create/read/update for the current user. Profile data includes name, branch, semester, year, optional preferred mode/location, skills, and interests. The API resolves the profile from the authenticated account rather than accepting an arbitrary profile owner from the client.
+
+\section{Opportunity Discovery and Search}
+Authenticated users can retrieve paginated opportunities, request a single opportunity by ID, and search using optional keyword, category, skill, branch, semester, mode, location, and deadline range parameters. The frontend provides opportunity cards, filters, and a detail modal. The search API constrains pagination and delegates filtering to the opportunity service/repository. The repository uses eager loading for related skills and eligibility, avoiding repeated relation fetches in relevant listing paths. Only stored approved/public catalogue records are intended for student discovery; exact service-level filtering should be read with the current query implementation.
+
+\section{Recommendations}
+Students with a profile can request ranked results with a bounded limit. The service loads at most 200 opportunities, removes mock/evaluation/test/debug titles and expired deadlines, calculates a score, removes strictly ineligible items, sorts descending, and returns the requested number with reasons and component values. It does not learn from clicks, saves, or applications.
+
+\section{Bookmarks and Application Tracking}
+Students can create and remove a bookmark from an opportunity and list their bookmarks. A database unique constraint prevents duplicate student/opportunity bookmark rows. The application-tracking endpoint creates an item for a profiled student and prevents a second active duplicate through service logic; a student can list their items and patch a status. Enumerated statuses are SAVED, PREPARING, APPLIED, SHORTLISTED, SELECTED, REJECTED, and WITHDRAWN. This is tracking metadata; the system does not submit an application to an external employer.
+
+\section{Organizer Submissions and Administrator Review}
+An authenticated user can create one organization and submit raw announcement text once an organization exists. The submission stores raw text in a JSONB payload. The administrator can list pending items, request an AI-assisted review, approve, or reject. Approval re-extracts the source and creates an approved opportunity record. Duplicate checks can reject a conflicting record. As described in Chapter 4, the approval code does not persist the extracted eligibility arrays, and there is no verified editing step that lets an administrator correct extracted structured fields before approval. The system therefore provides human decision control but not a complete structured correction workflow.
+
+\section{Direct Opportunity Administration and Responsive UI}
+The opportunity API also allows organizer/admin create, update, and delete operations subject to role guards. Frontend pages use responsive layout components and separate mobile/desktop navigation elements. UI implementation includes loading skeletons, empty states, toast notifications, compare, category utilities, and deadline helpers. Feature presence in source does not establish usability across all devices; no formal accessibility or responsive-device audit was conducted for this report.

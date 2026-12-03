@@ -1,0 +1,13 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=8mm and 10mm,box/.style={draw,rounded corners,align=center,minimum height=9mm,text width=3.1cm,font=\small,fill=blue!5},external/.style={box,fill=orange!12},store/.style={draw,cylinder,shape border rotate=90,aspect=.25,minimum height=12mm,align=center,font=\small,fill=green!8},arr/.style={-{Stealth},thick}]
+\node[box,fill=gray!10] (users) {Student / Organizer / Admin\\Browser};
+\node[box,below=of users] (front) {React + TypeScript SPA\\Vercel static frontend};
+\node[box,below=of front] (api) {FastAPI routers and dependencies\\Render web service};
+\node[box,below=of api] (logic) {Services, RBAC, validation\\Repositories / SQLAlchemy ORM};
+\node[store,below=of logic] (db) {PostgreSQL\\managed database};
+\node[external,right=22mm of api] (gemini) {Google Gemini API\\structured extraction};
+\draw[arr] (users) -- (front); \draw[arr,<->] (front) -- node[right,font=\scriptsize]{HTTP / bearer JWT} (api);
+\draw[arr] (api) -- (logic); \draw[arr,<->] (logic) -- node[right,font=\scriptsize]{SQL} (db);
+\draw[arr,<->] (api.east) -- node[above,font=\scriptsize]{server-side request} (gemini.west);
+\end{tikzpicture}
+\caption{Nexora application architecture and deployment boundaries}\label{fig:archdetail}\end{figure}

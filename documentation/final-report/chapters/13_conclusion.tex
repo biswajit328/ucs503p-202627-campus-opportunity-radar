@@ -1,0 +1,12 @@
+\chapter{Conclusion}
+\section{Project Summary}
+Nexora is a full-stack campus opportunity platform that joins profile-based discovery with organizer submission and administrator review. Its current implementation includes React and TypeScript frontend routes, a FastAPI API organized into routers and services, a PostgreSQL data model managed by Alembic, JWT-based authentication, bookmark/application workflows, deterministic recommendation scoring, and Gemini-assisted structured extraction.
+
+\section{Objectives Achieved}
+The repository demonstrates the core requested product flows: students can maintain profiles, discover and search catalogue entries, receive component-scored recommendations, bookmark items, and track application states. Organizer submissions can enter an administrator review queue. Automated test modules and CI definitions are present, and deployment manifests exist for the Vercel/Render arrangement. The report also identifies areas where implementation details constrain expected behavior, especially opportunity eligibility persistence and the finite recommendation candidate window.
+
+\section{Technical Contribution and Learning}
+The project brings together relational modelling, role-aware REST endpoints, client-side route protection, migration-based schema evolution, transparent ranking, and schema-constrained AI extraction. A central engineering lesson is to keep source announcements, extracted fields, reviewer corrections, and published records connected through an auditable state transition. Ranking transparency is useful only when the data feeding its features is reliably captured and the evaluation corpus is broad enough to assess relevance.
+
+\section{Final Remarks}
+The checked-in implementation provides a credible foundation for centralized opportunity discovery and review. The small offline evaluation is encouraging but preliminary; no broad effectiveness claim can be made from five cases. Further work should close data-flow gaps, verify operational behavior, and evaluate the experience with students and organizers. This report records the system as implemented in the repository and separates that evidence from planned enhancements.

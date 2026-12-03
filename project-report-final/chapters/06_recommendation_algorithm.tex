@@ -1,0 +1,25 @@
+\chapter{Recommendation Engine and Algorithms}
+\section{Design}
+Nexora's recommendation system is deterministic weighted scoring implemented in the backend scoring module. It compares one student profile to each fetched opportunity. The system does not fit model parameters from data and is not machine learning. The source implementation is \texttt{backend/app/recommendation/scoring.py}. Lowercase, whitespace-trimmed sets are prepared once per student request for skills and interests.
+
+\section{Inputs and Scoring Components}
+For student $P$ and opportunity $O$, the system calculates normalized component values in $[0,1]$ and combines them as:
+\begin{equation}\label{eq:score}
+S(P,O)=100\left(0.30S_{skill}+0.25S_{elig}+0.20S_{interest}+0.15S_{deadline}+0.10S_{mode}\right).
+\end{equation}
+The weights sum to one. Skills use the fraction of distinct opportunity skills present in the student's normalized skill set; an opportunity with no skill requirements receives a full skill score. Eligibility is 1 for eligible, 0.5 for uncertain, and 0 for ineligible. A non-empty eligibility record checks branch (case-insensitive exact match) and semester (integer membership); an absent or explicitly uncertain record is uncertain. A definite ineligible result is filtered from recommendation output.
+
+Interest matching is a substring comparison between the normalized category text (underscores converted to spaces) and each student interest; a match yields 1, otherwise a baseline 0.3. An absent deadline receives 0.5; a past deadline scores 0; deadlines within 3 days score 0.6, within 7 days 0.9, within 30 days 1.0, and farther out 0.8. A missing preferred mode scores 0.7; an exact case-insensitive mode match scores 1 and a mismatch 0.4. Reasons are emitted for relevant skill, interest, mode, deadline, and eligibility conditions.
+
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{p{3cm}p{2cm}X}\toprule Component & Weight & Current rule \\\midrule
+Skills & 30\% & Matched required skills / distinct required skills; empty requirements score 1 \\
+Eligibility & 25\% & Eligible 1; uncertain 0.5; ineligible 0; ineligible results filtered \\
+Interest & 20\% & Category/interest substring match 1; otherwise baseline 0.3 \\
+Deadline & 15\% & Piecewise value by remaining days; missing deadline 0.5 \\
+Mode & 10\% & Match 1; mismatch 0.4; no preference 0.7 \\\bottomrule\end{tabularx}\caption{Implemented recommendation components}\label{tab:weights}\end{table}
+
+\section{Illustrative Calculation}
+Consider a hypothetical student whose skills are Python and SQL, whose interest matches the Internship category, whose branch and semester meet the opportunity criteria, whose preferred mode is online, and whose opportunity has a deadline five days away. Suppose the opportunity asks for Python, SQL, and React. The component values are $S_{skill}=2/3$, $S_{elig}=1$, $S_{interest}=1$, $S_{deadline}=0.9$, and $S_{mode}=1$. Equation~\ref{eq:score} gives $100(0.30(2/3)+0.25+0.20+0.15(0.9)+0.10)=88.5$. This is a hand-calculated illustration, not a measured user result.
+
+\section{Ranking, Complexity, and Limits}
+The service fetches at most $N=200$ opportunity records, normalizes profile values in $O(|S|+|I|)$, evaluates each item against its requirement sets, then sorts eligible candidates in $O(N\log N)$. Under expected hash-set membership, component evaluation is linear in the number of opportunity skills plus profile interests inspected; for a bounded profile and bounded vocabulary, the dominant ranking cost is sorting. The retrieval cap is a recall limitation: relevant records beyond the fetched first page cannot be considered. Interest substring matching is coarse, score thresholds are not calibrated against a user study, and uncertain eligibility still receives a nonzero score. The current omission of eligibility persistence for approved submissions further weakens this component for those records.

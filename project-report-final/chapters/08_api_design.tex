@@ -1,0 +1,40 @@
+\chapter{API Design and Backend Implementation}
+\section{REST API Organization}
+FastAPI mounts feature routers at the application root. Schemas specify request and response shapes; query parameters enforce bounds such as pagination and semester range. A shared database dependency creates and closes a synchronous SQLAlchemy session per request. The global exception handler logs an unhandled error server-side and returns a generic 500 body.
+
+\section{Endpoint Catalogue}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{5.3cm}}
+\caption{Endpoint catalogue generated from the FastAPI routers}\label{tab:api}\\\toprule Method & Path & Access & Purpose \\\midrule\endfirsthead\toprule Method & Path & Access & Purpose \\\midrule\endhead
+POST & \path{/auth/register} & Public & Create default student account \\
+POST & \path{/auth/login} & Public & Verify credentials and issue JWT \\
+GET & \path{/users/me} & Authenticated & Current account \\
+\shortstack[l]{POST / GET\\PUT} & \path{/users/me/profile} & Authenticated & Create, read, update own student profile \\
+GET & \path{/opportunities} & Authenticated & List with skip/limit pagination \\
+GET & \path{/opportunities/search} & Authenticated & Filter catalogue by query fields \\
+GET & \path{/opportunities/{id}} & Authenticated & Read opportunity details \\
+\shortstack[l]{POST / PUT\\DELETE} & \path{/opportunities[/{id}]} & Organizer or admin & Manage opportunity records \\
+\shortstack[l]{POST /\\DELETE} & \path{/opportunities/{id}/bookmark} & Authenticated, profiled & Add/remove bookmark \\
+GET & \path{/bookmarks} & Authenticated, profiled & List own bookmarks \\
+GET & \path{/recommendations} & Authenticated, profiled & Ranked recommendations (limit 1--100) \\
+\shortstack[l]{POST / GET\\PATCH} & \path{/applications[/{id}]} & Authenticated, profiled & Create, list, update own tracking \\
+POST & \path{/organizations} & Authenticated & Create owned organization \\
+POST & \path{/submissions} & Authenticated organization owner & Submit raw announcement text \\
+GET & \path{/submissions/pending} & Admin & List pending submissions \\
+GET & \path{/submissions/{id}/review} & Admin & Extract and validate for review \\
+POST & \path{/submissions/{id}/approve} & Admin & Approve and create opportunity \\
+POST & \path{/submissions/{id}/reject} & Admin & Reject pending submission \\
+POST & \path{/ingestion/extract} & Admin & Extract/validate raw text without persistence \\
+GET & \path{/health} & Public & Return service health marker \\
+\bottomrule\end{longtable}
+\normalsize
+
+\section{Authentication, Authorization, and Validation}
+Authentication uses an HTTP bearer scheme. The dependency decodes the JWT, reads its subject, retrieves the user, and rejects invalid/missing identities with 401. \texttt{require\_admin} and \texttt{require\_organizer\_or\_admin} return 403 when the role is insufficient. Profile, bookmark, and application services resolve ownership through the current user. Pydantic and FastAPI validate typed bodies and constrained query parameters.
+
+\section{Error Semantics and Transactions}
+The routers translate domain exceptions into selected 400, 401, 403, 404, 409, 502, and 503 responses. Examples include duplicate bookmark, missing profile, duplicate opportunity, already-reviewed submission, and upstream AI failures. Database work uses synchronous ORM sessions; service/repository code commits writes. No separate distributed transaction or queue is present. Operational error detail is intentionally generic for uncaught errors.
+
+\section{Security Observations}
+Passwords are stored as bcrypt hashes, never returned through user response schemas. JWT signing uses HS256 and a configured secret; tokens expire after 24 hours. CORS origins are read from environment configuration. The code does not implement refresh tokens, email verification, or a documented self-service role elevation flow. Since registration defaults to student, deployment must provision organizer/admin roles through a controlled process that is not documented as an API capability.

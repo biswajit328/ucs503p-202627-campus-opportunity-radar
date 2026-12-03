@@ -1,0 +1,40 @@
+\begin{figure}[H]\centering
+\resizebox{0.70\linewidth}{!}{%
+\begin{tikzpicture}[
+  flowStep/.style={process,text width=3.35cm,minimum height=11mm},
+  decisionBox/.style={decision,minimum width=3.35cm,minimum height=12mm},
+  error/.style={process,fill=NexoraGold,text width=4.05cm},
+  arr/.style={flow}
+]
+% Top row: organization creation through administrator review request.
+\node[flowStep] (org) at (0,3.0) {Organizer creates an organization};
+\node[flowStep] (submit) at (4.2,3.0) {Submit raw announcement text};
+\node[dataStore,text width=3.35cm] (pending) at (8.4,3.0) {PostgreSQL\\PENDING submission\\raw\_payload JSONB};
+\node[flowStep] (review) at (12.6,3.0) {Administrator requests review};
+\draw[arr] (org)--(submit); \draw[arr] (submit)--(pending); \draw[arr] (pending)--(review);
+
+% The review request invokes structured extraction, followed by validation.
+\node[flowStep] (gemini) at (12.6,0.45) {Gemini structured extraction};
+\node[flowStep] (validate) at (8.4,0.45) {Pydantic schema and date/field validation};
+\node[decisionBox] (valid) at (4.2,0.45) {Valid date and\\no duplicate?};
+\draw[arr] (review)--(gemini);
+\draw[arr] (gemini)--(validate);
+\draw[arr] (validate)--(valid);
+
+% Invalid input stops; valid input proceeds to an administrator decision.
+\node[error] (failure) at (12.6,-1.8) {Extraction error, invalid date or duplicate: controlled error response; approval stops};
+\node[flowStep] (decision) at (4.2,-2.15) {Administrator decides};
+\draw[arr] (valid.south east)--++(1.6,-0.6) |-(failure.west);\node[lab] at (9.0,-1.55) {no};
+\draw[arr] (valid.south)--node[lab,right]{yes}(decision.north);
+
+% Mutually exclusive outcomes and implementation caveat.
+\node[flowStep] (rejected) at (0,-4.8) {REJECTED submission};
+\node[flowStep] (approved) at (8.4,-4.8) {Create APPROVED opportunity and link submission};
+\node[error,text width=4.6cm] (gap) at (8.4,-6.9) {Implementation caveat: extracted eligibility is not persisted on approval};
+\draw[arr] (decision.west)--node[lab,above]{reject}(rejected.east);
+\draw[arr] (decision.east)--node[lab,above]{approve}(approved.west);
+\draw[arr] (approved.south)--(gap.north);
+\end{tikzpicture}}%
+\caption{Organizer submission and administrator review. Gemini calls and validation are backend operations; invalid extraction or duplicate submissions cannot proceed to approval. The final note records a known implementation limitation.}
+\label{fig:submissionflow}
+\end{figure}

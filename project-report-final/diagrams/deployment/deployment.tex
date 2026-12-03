@@ -1,0 +1,35 @@
+\begin{figure}[H]\centering
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[
+  deploy/.style={nbox,text width=4.0cm,minimum height=18mm},
+  external/.style={extbox,text width=4.0cm,minimum height=18mm},
+  ci/.style={sbox,text width=4.4cm,minimum height=18mm},
+  host/.style={draw=NexoraTeal,rounded corners,dashed,inner sep=6mm,thick},
+  arr/.style={flow},
+  cfg/.style={-{Stealth[length=2.2mm]},draw=NexoraNavy,dashed,thick}
+]
+% Main runtime request and persistence path.
+\node[external] (browser) at (-10.5,2.5) {\textbf{User device}\\Browser application};
+\node[deploy] (vercel) at (-3.4,2.5) {\textbf{Vercel hosting}\\Vite-built React SPA\\Static assets and route rewrite};
+\node[deploy] (render) at (3.7,2.5) {\textbf{Render service}\\FastAPI + Uvicorn\\Configured health-check path};
+\node[external] (neon) at (10.6,2.5) {\textbf{PostgreSQL}\\Managed relational database\\Neon named in project README};
+\draw[arr] (browser.east)--(vercel.west);
+\draw[arr] (vercel.east)--(render.west);
+\draw[arr,<->] (render.east)--(neon.west);
+
+% Source control, CI and external AI dependency are separate from the runtime row.
+\node[external] (repo) at (-8.0,-3.4) {\textbf{GitHub repository}\\Application source and configuration};
+\node[ci] (actions) at (-1.5,-3.4) {\textbf{GitHub Actions CI}\\Backend migration/tests\\Frontend lint and build};
+\node[external] (gemini) at (5.2,-3.4) {\textbf{Google Gemini API}\\External structured-extraction request};
+\draw[cfg] (repo.east)--(actions.west);
+\draw[arr,<->] (render.south)--(gemini.north);
+\node[font=\small\bfseries,align=center,text=NexoraNavy] at (-4.75,-5.35) {CI checks only; no automatic GitHub-to-host deployment action is configured.};
+
+\begin{scope}[on background layer]
+  \node[host,fit=(vercel),label={[font=\small\bfseries,text=NexoraTeal]above:Frontend hosting boundary}] {};
+  \node[draw=NexoraNavy,rounded corners,dashed,inner sep=6mm,thick,fit=(render),label={[font=\small\bfseries,text=NexoraNavy]above:Backend hosting boundary}] {};
+\end{scope}
+\end{tikzpicture}}%
+\caption{Configured deployment topology. The solid arrows show the runtime path from browser to frontend, API and PostgreSQL; Gemini is a separate server-side extraction dependency. The dashed GitHub-to-CI arrow is source validation only, not an automatic deployment path. Hosting and database references are based on the supplied project configuration; external service health was not independently re-tested for this report.}
+\label{fig:deployment}
+\end{figure}

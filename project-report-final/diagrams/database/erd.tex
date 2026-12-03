@@ -1,0 +1,130 @@
+% A.2.1: user, profile and preference vocabulary.
+\begin{figure}[H]\centering
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[
+  ent/.style={draw=NexoraNavy,fill=white,rounded corners=2pt,thick,minimum width=4.3cm,minimum height=18mm,text width=3.8cm,align=left,font=\small,inner sep=5pt},
+  assoc/.style={ent,fill=NexoraMint},
+  rel/.style={draw=NexoraTeal,thick},
+  card/.style={font=\small\bfseries,fill=white,inner sep=2pt,text=NexoraNavy}
+]
+\node[ent] (u) at (-10,0) {\textbf{users}\\PK id; email UNIQUE\\hashed\_password; role};
+\node[ent,minimum width=4.8cm] (p) at (-3.8,0) {\textbf{student\_profiles}\\PK id; FK user\_id UNIQUE\\name; branch; semester; year\\preferred\_mode; preferred\_location};
+\node[assoc,minimum width=4.5cm] (ss) at (4.0,2.8) {\textbf{student\_skills}\\PK/FK student\_profile\_id\\PK/FK skill\_id};
+\node[ent] (sk) at (10.8,2.8) {\textbf{skills}\\PK id\\name CITEXT UNIQUE};
+\node[assoc,minimum width=4.5cm] (si) at (4.0,-2.8) {\textbf{student\_interests}\\PK/FK student\_profile\_id\\PK/FK interest\_id};
+\node[ent] (it) at (10.8,-2.8) {\textbf{interests}\\PK id\\name CITEXT UNIQUE};
+% Multiplicity labels are anchored to the relationship path, not page coordinates.
+\draw[rel] (u.east)
+  -- node[pos=0.24,above=4pt,card] {0..1}
+     node[pos=0.76,above=4pt,card] {1}
+     (p.west);
+\draw[rel] (p.north east)
+  -- node[pos=0.18,above=4pt,card] {1}
+     node[pos=0.82,above=4pt,card] {0..*}
+     (ss.west);
+\draw[rel] (p.south east)
+  -- node[pos=0.18,below=4pt,card] {1}
+     node[pos=0.82,below=4pt,card] {0..*}
+     (si.west);
+\draw[rel] (ss.east)
+  -- node[pos=0.22,above=4pt,card] {0..*}
+     node[pos=0.78,above=4pt,card] {1}
+     (sk.west);
+\draw[rel] (si.east)
+  -- node[pos=0.22,below=4pt,card] {0..*}
+     node[pos=0.78,below=4pt,card] {1}
+     (it.west);
+\end{tikzpicture}}%
+\caption{Student identity and profile ER model. Cardinalities are printed in the clear space beside each connector: one user may have zero or one profile, while the profile-to-skill and profile-to-interest links are many-to-many through their association tables.}
+\label{fig:erd-student}
+\end{figure}
+
+% A.2.2: catalogue, eligibility and student actions.
+\clearpage
+\begin{figure}[H]\centering
+\ContinuedFloat
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[
+  ent/.style={draw=NexoraNavy,fill=white,rounded corners=2pt,thick,minimum width=4.3cm,minimum height=19mm,text width=3.8cm,align=left,font=\small,inner sep=5pt},
+  assoc/.style={ent,fill=NexoraMint},
+  rel/.style={draw=NexoraTeal,thick},
+  card/.style={font=\small\bfseries,fill=white,inner sep=2pt,text=NexoraNavy}
+]
+\node[ent] (p) at (-9.5,0) {\textbf{student\_profiles}\\PK id};
+\node[ent,minimum width=4.8cm,text width=4.35cm] (a) at (-2.0,3.0) {\textbf{applications}\\PK id; FK student\_profile\_id\\FK opportunity\_id; status; timestamps};
+\node[ent,minimum width=4.8cm,text width=4.35cm] (b) at (-2.0,-3.0) {\textbf{bookmarks}\\PK id; FK student\_profile\_id\\FK opportunity\_id; created\_at\\UNIQUE(profile, opportunity)};
+\node[ent,minimum width=5.0cm,text width=4.55cm] (o) at (4.5,0) {\textbf{opportunities}\\PK id; title; description\\category; deadline; mode; status\\registration\_url; source\_url};
+\node[assoc,minimum width=4.8cm,text width=4.35cm] (os) at (10.8,3.0) {\textbf{opportunity\_skills}\\PK/FK opportunity\_id\\PK/FK skill\_id};
+\node[ent] (s) at (18.2,3.0) {\textbf{skills}\\PK id\\name CITEXT UNIQUE};
+\node[ent,minimum width=5.1cm,text width=4.75cm] (e) at (10.8,-3.0) {\textbf{opportunity\_eligibility}\\PK id; FK opportunity\_id UNIQUE\\eligible\_branches ARRAY\\eligible\_semesters ARRAY; is\_uncertain};
+\draw[rel] (p.north east)
+  -- node[pos=0.20,above=4pt,card] {1}
+     node[pos=0.80,above=4pt,card] {0..*}
+     (a.west);
+\draw[rel] (p.south east)
+  -- node[pos=0.20,below=4pt,card] {1}
+     node[pos=0.80,below=4pt,card] {0..*}
+     (b.west);
+\draw[rel] (a.east)
+  -- node[pos=0.22,above=4pt,card] {0..*}
+     node[pos=0.78,above=4pt,card] {1}
+     (o.north west);
+\draw[rel] (b.east)
+  -- node[pos=0.22,below=4pt,card] {0..*}
+     node[pos=0.78,below=4pt,card] {1}
+     (o.south west);
+\draw[rel] (o.north east)
+  -- node[pos=0.22,above=4pt,card] {1}
+     node[pos=0.78,above=4pt,card] {0..*}
+     (os.west);
+\draw[rel] (os.east)
+  -- node[pos=0.22,above=4pt,card] {0..*}
+     node[pos=0.78,above=4pt,card] {1}
+     (s.west);
+\draw[rel] (o.south east)
+  -- node[pos=0.22,below=4pt,card] {1}
+     node[pos=0.78,below=4pt,card] {0..1}
+     (e.west);
+\end{tikzpicture}}%
+\caption[]{Entity--relationship model (continued): opportunity catalogue and student-action view. Each application and bookmark belongs to one profile and one opportunity. An opportunity may have an optional one-to-one eligibility record and many skill links through the associative table.}
+\label{fig:erd-opportunity}
+\end{figure}
+
+% A.2.3: organization, owner, submission and reviewer relationships.
+\clearpage
+\begin{figure}[H]\centering
+\ContinuedFloat
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[
+  ent/.style={draw=NexoraNavy,fill=white,rounded corners=2pt,thick,minimum width=4.2cm,minimum height=19mm,text width=3.7cm,align=left,font=\small,inner sep=5pt},
+  alias/.style={ent,fill=NexoraGray,dashed},
+  rel/.style={draw=NexoraTeal,thick},
+  card/.style={font=\small\bfseries,fill=white,inner sep=2pt,text=NexoraNavy}
+]
+\node[ent] (owner) at (-9,1.0) {\textbf{users (owner)}\\PK id};
+\node[ent,minimum width=4.7cm,text width=4.25cm] (org) at (-2.0,1.0) {\textbf{organizations}\\PK id; FK owner\_user\_id UNIQUE\\name; verified};
+\node[ent,minimum width=5.2cm,text width=4.75cm] (sub) at (5.2,1.0) {\textbf{submissions}\\PK id; FK organization\_id\\FK opportunity\_id NULL\\FK reviewed\_by NULL\\raw\_payload JSONB; review\_status};
+\node[ent] (opp) at (12.5,1.0) {\textbf{opportunities}\\PK id};
+\node[alias,minimum width=4.7cm,text width=4.25cm] (reviewer) at (5.2,-3.4) {\textbf{users (reviewer alias)}\\Same users table; role-dependent use};
+\draw[rel] (owner.east)
+  -- node[pos=0.22,above=4pt,card] {0..1}
+     node[pos=0.78,above=4pt,card] {1}
+     (org.west);
+\draw[rel] (org.east)
+  -- node[pos=0.22,above=4pt,card] {1}
+     node[pos=0.78,above=4pt,card] {0..*}
+     (sub.west);
+\draw[rel] (sub.east)
+  -- node[pos=0.22,above=4pt,card] {0..1}
+     node[pos=0.78,above=4pt,card] {0..*}
+     (opp.west);
+% From reviewer to submission: 0..* belongs at the reviewer end,
+% and 0..1 belongs at the submission end.
+\draw[rel] (reviewer.north)
+  -- node[pos=0.22,left=7pt,card] {0..*}
+     node[pos=0.78,left=7pt,card] {0..1}
+     (sub.south);
+\end{tikzpicture}}%
+\caption[]{Entity--relationship model (continued): organization and submission view. Cardinality tags sit outside the entity rectangles. The dashed reviewer node is an alias of the users table, not a separate persisted table.}
+\label{fig:erd-submission}
+\end{figure}

@@ -1,0 +1,20 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.12cm,part/.style={draw=NexoraNavy,fill=NexoraBlue,minimum width=3cm,minimum height=11mm,align=center,font=\scriptsize,thick},msg/.style={-{Stealth[length=2mm]},thick,draw=NexoraTeal},ret/.style={-{Stealth[length=2mm]},dashed,draw=NexoraNavy},lifeline/.style={draw=NexoraNavy,densely dashed}]
+\foreach \x/\id/\name in {0/A/Browser\\React,3.6/B/FastAPI\\route,7.2/C/Auth\\dependency,10.8/D/PostgreSQL,14.4/E/JWT\\service}{
+ \node[part] (p\id) at (\x,0) {\name}; \draw[lifeline] (\x,-.6)--(\x,-10.7);
+}
+\draw[msg] (0,-1.3)--node[lab,above]{POST /auth/login: email, password}(3.6,-1.3);
+\draw[msg] (3.6,-2.2)--node[lab,above]{authenticate credentials}(7.2,-2.2);
+\draw[msg] (7.2,-3.1)--node[lab,above]{query user by email}(10.8,-3.1);
+\draw[ret] (10.8,-4)--node[lab,above]{user record + stored hash}(7.2,-4);
+\draw[msg] (7.2,-4.9)--node[lab,above]{verify password with bcrypt}(7.2,-4.9);
+\draw[msg] (7.2,-5.8)--node[lab,above]{create subject + 24-hour expiry}(14.4,-5.8);
+\draw[ret] (14.4,-6.7)--node[lab,above]{HS256 signed access token}(3.6,-6.7);
+\draw[ret] (3.6,-7.6)--node[lab,above]{access token response}(0,-7.6);
+\draw[msg] (0,-8.8)--node[lab,above]{Protected HTTP request\\Authorization: Bearer token}(3.6,-8.8);
+\draw[msg] (3.6,-9.7)--node[lab,above]{decode token, resolve subject}(7.2,-9.7);
+\draw[msg] (7.2,-10.4)--node[lab,above]{load current user; role guard at route}(10.8,-10.4);
+\end{tikzpicture}
+\caption{UML sequence for login and a subsequent protected request. Nexora does not implement refresh tokens.}
+\label{fig:authseq}
+\end{figure}

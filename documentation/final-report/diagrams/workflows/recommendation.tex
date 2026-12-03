@@ -1,0 +1,10 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm,step/.style={draw,rounded corners,align=center,text width=8cm,minimum height=9mm,font=\small,fill=blue!5},arr/.style={-{Stealth},thick}]
+\node[step] (profile) {Load current student's profile and normalize skills/interests};
+\node[step,below=of profile] (fetch) {Fetch up to 200 opportunities};
+\node[step,below=of fetch] (filter) {Remove mock/test/debug and expired records};
+\node[step,below=of filter] (score) {Compute five weighted components and explanation reasons};
+\node[step,below=of score] (elig) {Discard NOT\_ELIGIBLE; retain ELIGIBLE or UNCERTAIN};
+\node[step,below=of elig] (sort) {Sort descending by score and return requested limit};
+\draw[arr] (profile) -- (fetch); \draw[arr] (fetch) -- (filter); \draw[arr] (filter) -- (score); \draw[arr] (score) -- (elig); \draw[arr] (elig) -- (sort);
+\end{tikzpicture}\caption{Recommendation pipeline as implemented in the service}\label{fig:recoflow}\end{figure}

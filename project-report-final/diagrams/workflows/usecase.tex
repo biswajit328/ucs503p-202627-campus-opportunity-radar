@@ -1,0 +1,52 @@
+\begin{figure}[H]\centering
+\resizebox{!}{0.62\textheight}{%
+\begin{tikzpicture}[
+  uc/.style={draw=NexoraNavy,fill=NexoraBlue,ellipse,minimum width=8.8cm,text width=7.8cm,minimum height=13mm,align=center,font=\small,thick,inner sep=3pt},
+  actorline/.style={draw=NexoraNavy,thick},
+  boundary/.style={draw=NexoraTeal,rounded corners=4pt,thick},
+  bus/.style={draw=NexoraTeal,thick}
+]
+% Compact role-grouped system boundary.
+\draw[boundary] (0.25,4.8) rectangle (13.0,-7.35);
+\node[font=\large\bfseries,text=NexoraTeal,fill=white,inner sep=3pt] at (6.6,4.8) {Nexora System};
+\node[uc] (student1) at (7.0,3.8) {Account and profile management\\Register, sign in and edit profile};
+\node[uc] (student2) at (7.0,1.8) {Opportunity discovery\\Browse, search, filter and compare};
+\node[uc] (student3) at (7.0,-0.2) {Personalized discovery and tracking\\Recommendations, bookmarks and applications};
+\node[uc] (org1) at (7.0,-2.55) {Organizer contribution\\Create organization and submit source announcement};
+\node[uc] (admin1) at (7.0,-4.55) {Submission review\\Inspect pending entries and extracted fields};
+\node[uc] (admin2) at (7.0,-6.45) {Administration\\Approve/reject submissions and manage opportunities};
+
+% Student actor and clean association bus.
+\draw[thick] (-3.4,2.45) circle (2.7mm);
+\draw[thick] (-3.4,2.18)--(-3.4,1.18);
+\draw[thick] (-3.4,1.88)--(-3.85,1.48); \draw[thick] (-3.4,1.88)--(-2.95,1.48);
+\draw[thick] (-3.4,1.18)--(-3.8,0.68); \draw[thick] (-3.4,1.18)--(-3.0,0.68);
+\node[font=\small] at (-3.4,0.20) {Student};
+\draw[bus] (-2.05,3.8)--(-2.05,-0.2);
+\draw[actorline] (-2.95,1.75)--(-2.05,1.75);
+\draw[actorline] (-2.05,3.8)--(student1.west);
+\draw[actorline] (-2.05,1.8)--(student2.west);
+\draw[actorline] (-2.05,-0.2)--(student3.west);
+
+% Organizer actor.
+\draw[thick] (-3.4,-2.0) circle (2.7mm);
+\draw[thick] (-3.4,-2.27)--(-3.4,-3.27);
+\draw[thick] (-3.4,-2.57)--(-3.85,-2.97); \draw[thick] (-3.4,-2.57)--(-2.95,-2.97);
+\draw[thick] (-3.4,-3.27)--(-3.8,-3.77); \draw[thick] (-3.4,-3.27)--(-3.0,-3.77);
+\node[font=\small] at (-3.4,-4.05) {Organizer};
+\draw[actorline] (-2.95,-2.75)--(org1.west);
+
+% Administrator actor and association bus.
+\draw[thick] (-3.4,-5.15) circle (2.7mm);
+\draw[thick] (-3.4,-5.42)--(-3.4,-6.42);
+\draw[thick] (-3.4,-5.72)--(-3.85,-6.12); \draw[thick] (-3.4,-5.72)--(-2.95,-6.12);
+\draw[thick] (-3.4,-6.42)--(-3.8,-6.92); \draw[thick] (-3.4,-6.42)--(-3.0,-6.92);
+\node[font=\small] at (-3.4,-7.2) {Administrator};
+\draw[bus] (-2.05,-4.55)--(-2.05,-6.45);
+\draw[actorline] (-2.95,-5.65)--(-2.05,-5.65);
+\draw[actorline] (-2.05,-4.55)--(admin1.west);
+\draw[actorline] (-2.05,-6.45)--(admin2.west);
+\end{tikzpicture}}%
+\caption{Role-oriented UML use-case view. Straight association branches connect each actor to its grouped use cases without crossing other actor groups.}
+\label{fig:usecase}
+\end{figure}

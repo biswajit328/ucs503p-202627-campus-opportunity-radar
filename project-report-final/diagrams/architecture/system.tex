@@ -1,0 +1,37 @@
+\begin{figure}[H]\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=8mm,
+  actor/.style={extbox,minimum width=4.3cm,minimum height=17mm},
+  tier/.style={nbox,text width=6.0cm,minimum height=17mm},
+  service/.style={sbox,text width=6.0cm,minimum height=17mm},
+  ai/.style={aiBox,text width=6.3cm,minimum height=18mm},
+  db/.style={dataStore,minimum width=5.7cm,minimum height=17mm},
+  host/.style={draw=NexoraTeal,rounded corners,dashed,inner sep=5mm,thick},
+  arr/.style={flow}
+]
+\node[actor] (actors) at (-8,1.7) {\textbf{External users}\\Student, organizer and administrator};
+\node[tier] (ui) at (0,1.7) {\textbf{Presentation tier - Vercel}\\React 19, TypeScript and Vite\\Protected routes and responsive views};
+\node[tier] (api) at (0,-0.7) {\textbf{Application tier - FastAPI}\\Bearer authentication and feature routers};
+\node[service] (services) at (0,-3.1) {\textbf{Business services}\\Profiles, opportunities, recommendations, bookmarks, applications and submissions};
+\node[service] (repo) at (0,-5.5) {\textbf{Persistence boundary}\\Repositories and synchronous SQLAlchemy ORM sessions};
+\node[db] (db) at (0,-9.0) {\textbf{PostgreSQL data tier}\\Relational records, arrays and JSONB};
+\node[ai] (extract) at (9,-3.1) {\textbf{Opportunity extraction workflow}\\Raw announcement, Gemini structured response, Pydantic validation and administrator review};
+\node[extbox,text width=6.3cm,minimum height=17mm] (gemini) at (9,-6.5) {\textbf{External AI service}\\Google Gemini API\\Model identifier configured in code: \texttt{gemini-3.6-flash}};
+\draw[arr] (actors.east)--(ui.west);
+\draw[arr] (ui.south)--(api.north);
+\draw[arr] (api.south)--(services.north);
+\draw[arr] (services.south)--(repo.north);
+\draw[arr] (repo.south)--(db.north);
+
+\node[lab,anchor=east] at (-3.8,-7.7) {SQL queries and transactions};
+\draw[arr] (services.east)--node[lab,above]{submission review only}(extract.west);
+\draw[arr] (extract.south)--node[lab,right]{server-side SDK request}(gemini.north);
+\begin{scope}[on background layer]
+  \node[host,fit=(ui),label={[font=\small\bfseries,text=NexoraTeal]above:Vercel static frontend}] {};
+  \node[draw=NexoraNavy,rounded corners,dashed,inner sep=5mm,thick,fit=(api)(services)(repo),label={[font=\small\bfseries,text=NexoraNavy,anchor=west,xshift=4mm,fill=white,inner sep=1.5pt]above right:Render web service}] {};
+\end{scope}
+\end{tikzpicture}}%
+\caption{As-built Nexora architecture. The frontend is delivered separately from the FastAPI service; Gemini is called only by the submission-extraction path, not by recommendation scoring.}
+\label{fig:architecture}
+\end{figure}

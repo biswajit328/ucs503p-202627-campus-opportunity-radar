@@ -1,0 +1,10 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[actor/.style={draw,rounded corners,align=center,text width=3.1cm,minimum height=9mm,font=\small,fill=blue!5},arr/.style={-{Stealth},thick}]
+\node[actor] (client) at (0,0) {Browser / React client}; \node[actor] (api) at (5,0) {FastAPI authentication route}; \node[actor] (db) at (10,0) {PostgreSQL / user repository};
+\draw[arr] (client) -- node[above,align=center,font=\scriptsize]{POST /auth/login\\email + password} (api);
+\draw[arr] (api) -- node[above,align=center,font=\scriptsize]{lookup account} (db);
+\draw[arr] (db) -- node[below,align=center,font=\scriptsize]{user + bcrypt hash} (api);
+\draw[arr] (api) to[bend left=28] node[above,align=center,font=\scriptsize]{verify hash; sign HS256 JWT (24 h)} (client);
+\draw[arr,dashed] (client) to[bend right=34] node[below,align=center,font=\scriptsize]{Bearer token on protected request} (api);
+\draw[arr,dashed] (api) to[bend right=25] node[below,align=center,font=\scriptsize]{decode subject; load current user; check role} (db);
+\end{tikzpicture}\caption{Authentication and authorization sequence (simplified)}\label{fig:authseq}\end{figure}

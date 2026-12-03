@@ -1,0 +1,14 @@
+\chapter{Testing and Results}
+\section{Available Automated Test Evidence}
+The repository includes pytest coverage for authentication, profiles, opportunities, searching, scoring, eligibility, bookmarks, applications, submissions, ingestion, Gemini retry behavior, AI validation, and health. Backend test fixtures are configured to use a separate local test database, and CI provisions PostgreSQL and runs migrations before pytest. The frontend workflow runs ESLint and the production build, which includes TypeScript project compilation.
+
+At audit time, source scanning found 79 test functions under \texttt{backend/tests}. Existing documentation is inconsistent: the root README reports 74 passing tests and the mid-semester report prototype reports 77. Because the test suite was not executed as part of this documentation task, this report does not claim a current passing count or pass rate. Test presence and CI configuration are not the same as a newly observed test result.
+
+\section{Offline Recommendation Evaluation Artifact}
+The repository contains \texttt{backend/scripts/eval\_data/results.txt}, produced for five named synthetic profile cases and their labeled rankings. It reports average personalized Precision@3 of 0.33 and NDCG@3 of 0.80, compared with baseline Precision@3 of 0.20 and NDCG@3 of 0.28; the displayed deltas are +0.13 and +0.52. This is a small fixture-based offline evaluation, not a statistically representative user study, production metric, or guarantee. The file does not establish the date or exact code revision used to produce it, so results are reported as a checked-in artifact rather than reproduced results.
+
+\begin{table}[H]\centering\small\begin{tabular}{lrrr}\toprule Metric & Personalized & Baseline & Difference \\\midrule Precision@3 (mean, 5 cases) & 0.33 & 0.20 & +0.13 \\
+NDCG@3 (mean, 5 cases) & 0.80 & 0.28 & +0.52 \\\bottomrule\end{tabular}\caption{Values transcribed from the checked-in offline evaluation output}\label{tab:offlineeval}\end{table}
+
+\section{What Was Not Measured}
+No tests were executed for this report. No application-wide performance benchmark, concurrency test, accessibility audit, security penetration test, or controlled student study was available as verified evidence. No current production health or database state was inspected. The signed-in interface screenshots in Appendix~\ref{app:ui} were supplied with the report revision and illustrate the displayed student and organizer workflows; they are not independent deployment or backend test evidence. Appendix~\ref{app:screenshots} retains the earlier unauthenticated public landing and login captures.

@@ -1,0 +1,229 @@
+\documentclass[openany]{tietreport}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,matrix,backgrounds,decorations.pathreplacing}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{listings}
+\input{diagrams/styles.tex}
+\hypersetup{hidelinks,pdfauthor={Biswajit Mandal; Hardik Satija},pdftitle={Nexora: Campus Opportunity Radar | Final Project Report}}
+\ReportShortTitle{Nexora}
+\ReportHeaderRight{UCS503P | TIET}
+\ProjectTitle{Nexora}
+\ProjectSubTitle{Campus Opportunity Radar}
+\author{Biswajit Mandal & 1024030256\\ Hardik Satija & 1024030756}
+\TitlePageSubText{B.E. Third Year, Computer Science and Engineering}
+\TitlePageGroup{Group: 3C53}
+\AdvisorName{Paramveer Sidhu}
+\SubmissionDate{3 December 2026}
+\TitlePageFooterTitle{Campus opportunity discovery and review platform}
+\TitlePageFooterText{Profile-based discovery, transparent recommendation scoring, organizer submission review,\\Gemini-assisted structured extraction and PostgreSQL persistence.}
+
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=*,topsep=3pt,itemsep=2pt}
+\renewcommand{\arraystretch}{1.12}
+\DeclareCaptionLabelFormat{tiet}{\textcolor{tietred}{#1~#2}}
+\captionsetup{font=small,labelfont=bf,labelformat=tiet}
+\lstdefinestyle{apiStyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{NexoraGray},
+  frame=single,
+  rulecolor=\color{NexoraTeal},
+  framerule=0.7pt,
+  framesep=6pt,
+  xleftmargin=0.2em,
+  xrightmargin=0.2em,
+  aboveskip=5pt,
+  belowskip=10pt,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true
+}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\normalfont\bfseries\large}
+\setlength{\cftaftertoctitleskip}{8pt}
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\setlength{\cftbeforechapskip}{3pt}
+\setlength{\cftsecindent}{1.7em}
+\setlength{\cftsecnumwidth}{2.2em}
+\setlength{\cftbeforesecskip}{0pt}
+\renewcommand{\cftdotsep}{1.5}
+
+% Every sheet has the same A4 portrait MediaBox. Wide appendix plates are
+% typeset in a rotated landscape text block using pdflscape, so they remain
+% readable in PDF viewers while retaining the same physical A4 paper size.
+\newcommand{\startLandscapePage}{%
+  \newgeometry{left=0.55in,right=0.55in,top=0.55in,bottom=0.55in,headheight=20pt,headsep=10pt,footskip=18pt}%
+  \pagestyle{empty}%
+  \begin{landscape}%
+}
+\newcommand{\finishLandscapePage}{%
+  \end{landscape}%
+  \restoregeometry
+  \pagestyle{fancy}%
+}
+
+% The reference report places both figure and table inventories together.
+\makeatletter
+\newcommand{\makeReportLists}{%
+  \chapter*{List of Figures}%
+  \addcontentsline{toc}{chapter}{List of Figures}%
+  {\small\setlength{\parskip}{0pt}\@starttoc{lof}}%
+  \vspace{0.35cm}%
+  {\large\bfseries List of Tables\par}%
+  \addcontentsline{toc}{chapter}{List of Tables}%
+  {\small\setlength{\parskip}{0pt}\@starttoc{lot}}%
+}
+\makeatother
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Campus opportunities are announced through disconnected channels, making it difficult for students to find relevant programs and compare deadlines, eligibility, and required skills. Nexora is a full-stack web application that consolidates opportunity discovery with profile-based ranking and organizer submission review. The delivered student interface supports profile management, opportunity search, bookmarks, and application tracking.
+
+Student profiles record branch, semester, year, skills, interests, and preferences. A deterministic recommendation routine assigns a weighted score using skill overlap, eligibility, category-interest similarity, deadline horizon, and delivery mode. The backend also integrates Google's Gemini API to extract typed fields from announcement text. Pydantic validation and administrator review form part of the submission workflow; Gemini is not used to rank student recommendations.
+
+The implementation uses a React and TypeScript single-page interface, a FastAPI backend, SQLAlchemy persistence, and PostgreSQL. JWT bearer authentication and role dependencies protect API operations, while organizers can submit opportunities for administrator review. This report documents the checked-in architecture, data model, API, algorithms, deployment configuration, available test evidence, and limitations. Repository artifacts include a five-profile offline ranking evaluation and automated tests, but the tests were not rerun for this report and no user study or load benchmark is claimed. Public unauthenticated captures were inspected separately. The additional signed-in application screenshots in Appendix~\ref{app:ui} were supplied by the project team for interface documentation; they illustrate the displayed workflows but do not establish backend or deployment test results.
+
+\noindent\textbf{Keywords:} campus opportunities, deterministic ranking, FastAPI, PostgreSQL, structured extraction, role-based access control.
+
+\clearpage
+\tableofcontents
+\makeReportLists
+\clearpage\pagenumbering{arabic}
+\input{chapters/01_introduction}
+\input{chapters/02_requirements}
+\input{chapters/03_architecture}
+\input{chapters/04_database_design}
+\input{chapters/05_feature_implementation}
+\input{chapters/06_recommendation_algorithm}
+\input{chapters/07_ai_integration}
+\input{chapters/08_api_design}
+\input{chapters/09_deployment}
+\input{chapters/10_execution}
+\input{chapters/11_testing_results}
+\input{chapters/12_future_scope}
+\input{chapters/13_conclusion}
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{99}\small
+\addcontentsline{toc}{chapter}{References}
+\bibitem{react} Meta Open Source, ``React Documentation.'' [Online]. Available: \url{https://react.dev/}. Accessed: Dec. 2, 2026.
+\bibitem{vite} Vite, ``Vite Documentation.'' [Online]. Available: \url{https://vite.dev/}. Accessed: Dec. 2, 2026.
+\bibitem{tailwind} Tailwind Labs, ``Tailwind CSS Documentation.'' [Online]. Available: \url{https://tailwindcss.com/docs}. Accessed: Dec. 2, 2026.
+\bibitem{fastapi} S. Ramirez, ``FastAPI Documentation.'' [Online]. Available: \url{https://fastapi.tiangolo.com/}. Accessed: Dec. 2, 2026.
+\bibitem{sqlalchemy} SQLAlchemy Authors, ``SQLAlchemy 2.0 Documentation.'' [Online]. Available: \url{https://docs.sqlalchemy.org/en/20/}. Accessed: Dec. 2, 2026.
+\bibitem{pydantic} Pydantic, ``Pydantic Documentation.'' [Online]. Available: \url{https://docs.pydantic.dev/latest/}. Accessed: Dec. 2, 2026.
+\bibitem{alembic} SQLAlchemy Authors, ``Alembic Documentation.'' [Online]. Available: \url{https://alembic.sqlalchemy.org/}. Accessed: Dec. 2, 2026.
+\bibitem{postgres} PostgreSQL Global Development Group, ``PostgreSQL Documentation.'' [Online]. Available: \url{https://www.postgresql.org/docs/}. Accessed: Dec. 2, 2026.
+\bibitem{gemini} Google, ``Gemini API Documentation.'' [Online]. Available: \url{https://ai.google.dev/gemini-api/docs}. Accessed: Dec. 2, 2026.
+\bibitem{neon} Neon, ``Neon Documentation.'' [Online]. Available: \url{https://neon.tech/docs}. Accessed: Dec. 2, 2026.
+\bibitem{render} Render, ``Render Documentation.'' [Online]. Available: \url{https://render.com/docs}. Accessed: Dec. 2, 2026.
+\bibitem{vercel} Vercel, ``Vercel Documentation.'' [Online]. Available: \url{https://vercel.com/docs}. Accessed: Dec. 2, 2026.
+\bibitem{nexora} Nexora project repository, README, backend source, migrations, frontend source, deployment manifest, and test/evaluation artifacts, audited Dec. 2, 2026.
+\end{thebibliography}
+\appendix
+\startLandscapePage
+\chapter{Full-size drawing plates}\label{app:plates}
+\thispagestyle{empty}
+\section{System Architecture Diagram}\label{app:architecture}
+\def\appendixarchitecture{1}
+\input{diagrams/architecture/system}
+\let\appendixarchitecture\undefined
+
+\section{Entity--Relationship Diagram}\label{app:erd}
+The physical model is divided into three coordinated views. The three plates together form Figure~\ref{fig:erd-student}; continued views use the same figure number so that subsequent diagrams retain a consistent appendix sequence.
+\input{diagrams/database/erd}
+
+\section{Use Case Diagram}\label{app:usecase}
+\input{diagrams/workflows/usecase}
+
+\section{Data Flow Diagram}\label{app:dataflow}
+\input{diagrams/workflows/dataflow}
+
+\section{Recommendation Workflow}\label{app:recommendation}
+\input{diagrams/workflows/recommendation}
+
+\section{Opportunity Submission and Review Workflow}\label{app:submission}
+\input{diagrams/workflows/submission}
+
+\section{Authentication Sequence Diagram}\label{app:auth}
+\input{diagrams/workflows/authentication}
+
+\section{Deployment Diagram}\label{app:deployment}
+\input{diagrams/deployment/deployment}
+\finishLandscapePage
+
+\chapter{API Examples}\label{app:examples}
+These compact examples illustrate the request conventions documented in Chapter~8. Registration and login are public; the recommendation and application endpoints require the access token returned by login. All values below are placeholders, not working credentials.
+
+\noindent\textbf{1. Authenticate a student account}
+\begin{lstlisting}[style=apiStyle]
+POST /auth/login
+Content-Type: application/json
+
+{"email":"student@example.edu","password":"<password>"}
+\end{lstlisting}
+
+\noindent\textbf{2. Retrieve profile-based recommendations}
+\begin{lstlisting}[style=apiStyle]
+GET /recommendations?limit=20
+Authorization: Bearer <access_token>
+\end{lstlisting}
+
+\noindent\textbf{3. Add an opportunity to the application tracker}
+\begin{lstlisting}[style=apiStyle]
+POST /applications
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{"opportunity_id":123}
+\end{lstlisting}
+
+\noindent\textcolor{NexoraTeal}{\textbf{Integration note.}} The browser sends the token in the HTTP \texttt{Authorization} header. Tokens, passwords and real user data should never be placed in source control or report examples.
+
+\chapter{Authenticated Interface Screenshots}\label{app:ui}
+The following signed-in screenshots were supplied by the project team for the final report. They document the visible application interface and the intended user journeys; they are illustrative interface evidence, not a fresh API test, security audit or independent verification of production data.
+
+\section{Profile and Dashboard}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-profile.png}\caption{Student profile editor showing branch, semester, year, preferred mode and selected skills. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-profile}\end{figure}
+\vspace{0.08in}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-dashboard.png}\caption{Signed-in dashboard with profile signal strength, saved/application counts, deadline indicator and a top opportunity match. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-dashboard}\end{figure}
+
+\clearpage
+\section{Opportunity Discovery and Recommendations}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-opportunities.png}\caption{Opportunity catalogue with keyword search, category filters, delivery-mode selection and opportunity cards. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-opportunities}\end{figure}
+\vspace{0.08in}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-recommendations.png}\caption{Recommendation list with displayed match percentages, opportunity categories, closing indicators and concise match evidence. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-recommendations}\end{figure}
+
+\clearpage
+\section{Application Tracking and Organizer Contribution}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-applications.png}\caption{Application tracker with Saved, Preparing, Applied, Shortlisted, Selected and Closed workflow lanes. The board is horizontally scrollable to accommodate the six stages. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-applications}\end{figure}
+\vspace{0.08in}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-organizer.png}\caption{Organizer contribution form for pasting the original opportunity announcement before extraction and review. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-organizer}\end{figure}
+
+\clearpage
+\section{Opportunity Comparison}
+\begin{figure}[H]\centering\includegraphics[width=0.96\textwidth]{figures/screenshots/ui-comparison.png}\caption{Decision workspace comparing up to three opportunities in a side-by-side table, including organization, category and description. Project-team screenshot supplied on 3 December 2026.}\label{fig:ui-comparison}\end{figure}
+
+\chapter{Additional Public Screenshots}\label{app:screenshots}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{figures/screenshots/landing.png}\caption{Public Nexora landing page captured from the deployed frontend on 2 December 2026. This is a public marketing view; illustrative cards and claims on the page are not treated as implementation evidence.}\label{fig:landing}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{figures/screenshots/login.png}\caption{Public login screen captured from the deployed frontend on 2 December 2026. No credentials were entered.}\label{fig:login}\end{figure}
+\end{document}
