@@ -1,8 +1,0 @@
-\begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 11mm,step/.style={draw,rounded corners,align=center,text width=4cm,minimum height=10mm,font=\small,fill=blue!5},arr/.style={-{Stealth},thick}]
-\node[step] (org) {Organizer creates organization}; \node[step,right=of org] (submit) {Submit raw announcement text};
-\node[step,below=of submit] (store) {Store PENDING submission / JSONB payload}; \node[step,left=of store] (extract) {Admin requests Gemini extraction + validation};
-\node[step,below=of extract] (decision) {Admin approves or rejects}; \node[step,right=of decision] (published) {Approval creates APPROVED opportunity};
-\draw[arr] (org) -- (submit); \draw[arr] (submit) -- (store); \draw[arr] (store) -- (extract); \draw[arr] (extract) -- (decision); \draw[arr] (decision) -- node[above,font=\scriptsize]{approve} (published);
-\node[step,below=of published,fill=orange!10] (gap) {Current limitation: extracted eligibility is not persisted}; \draw[arr,dashed] (published) -- (gap);
-\end{tikzpicture}\caption{Submission and review workflow, including the eligibility persistence gap}\label{fig:submissionflow}\end{figure}

@@ -1,9 +1,0 @@
-\begin{figure}[H]\centering
-\begin{tikzpicture}[actor/.style={draw,ellipse,minimum width=2.3cm,minimum height=9mm,align=center,font=\small,fill=gray!8},uc/.style={draw,rounded corners,minimum width=4.2cm,minimum height=8mm,align=center,font=\small,fill=blue!4},arr/.style={-{Stealth},thin}]
-\node[actor] (student) at (0,0) {Student}; \node[actor] (organizer) at (0,-2.1) {Organizer}; \node[actor] (admin) at (0,-4.2) {Administrator};
-\node[uc] (profile) at (6,0.6) {Manage student profile}; \node[uc] (discover) at (6,-0.4) {Search and view opportunities}; \node[uc] (recommend) at (6,-1.4) {View recommendations}; \node[uc] (action) at (6,-2.4) {Bookmark / track application};
-\node[uc] (orgcreate) at (6,-3.6) {Create organization}; \node[uc] (submit) at (6,-4.6) {Submit announcement text}; \node[uc] (review) at (6,-5.6) {Review extraction; approve / reject};
-\draw[arr] (student) -- (profile); \draw[arr] (student) -- (discover); \draw[arr] (student) -- (recommend); \draw[arr] (student) -- (action);
-\draw[arr] (organizer) -- (orgcreate); \draw[arr] (organizer) -- (submit); \draw[arr] (admin) -- (review);
-\node[draw,dashed,rounded corners,fit=(profile)(discover)(recommend)(action)(orgcreate)(submit)(review),inner sep=8mm,label=above:{Nexora web application}] {};
-\end{tikzpicture}\caption{Implemented user-facing use cases by role}\label{fig:usecase}\end{figure}
